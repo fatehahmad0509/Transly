@@ -171,4 +171,4 @@ system or self-service upgrade flow.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may read, learn from and use this code for noncommercial purposes; commercial use is not permitted.
