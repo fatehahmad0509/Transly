@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TARGET_LANGUAGES } from "@/lib/types";
 import CameraCapture from "./CameraCapture";
 
@@ -17,6 +17,13 @@ export default function UploadCard({
   const [dragOver, setDragOver] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Release the previous object URL when the preview changes or on unmount.
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
 
   function pickFile(f: File) {
     setFile(f);

@@ -17,7 +17,7 @@ import uuid
 from datetime import date
 
 from fastapi import UploadFile
-from PIL import Image
+from PIL import Image, ImageOps
 
 from app.core.config import settings
 from app.constants.languages import SUPPORTED_TARGET_LANGUAGES, normalize_target_language
@@ -48,7 +48,9 @@ _MODEL_JPEG_QUALITY = 85
 
 
 def _prepare_for_model(pil_image: Image.Image) -> bytes:
-    image = pil_image.convert("RGB")
+    # Phone photos store rotation in EXIF; re-encoding below drops it, so apply
+    # it now or portrait shots reach the model sideways (poor OCR).
+    image = ImageOps.exif_transpose(pil_image).convert("RGB")
     image.thumbnail((_MODEL_MAX_SIDE, _MODEL_MAX_SIDE))
     buf = io.BytesIO()
     image.save(buf, "JPEG", quality=_MODEL_JPEG_QUALITY)

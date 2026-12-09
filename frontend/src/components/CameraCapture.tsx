@@ -63,8 +63,10 @@ export default function CameraCapture({
     if (!video || !video.videoWidth || !video.videoHeight) return;
 
     const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    // The API rejects images larger than 4000px per side, so cap the capture.
+    const scale = Math.min(1, 4000 / Math.max(video.videoWidth, video.videoHeight));
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;

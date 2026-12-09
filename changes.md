@@ -29,3 +29,16 @@
 - Change: added X-Content-Type-Options, X-Frame-Options (clickjacking), Referrer-Policy, Permissions-Policy (camera allowed for CameraCapture only), HSTS; disabled X-Powered-By.
 - Tests: config loaded with node and headers() output checked. `next build` NOT RUN (frontend dependencies not installed in this clone). Backend suite unaffected: 33 passed.
 - Result: PASSED (config load) / NOT RUN (build)
+
+## 2026-12-09 — Autonomous code audit (round 7)
+
+### BUG-004 (MEDIUM) — EXIF orientation dropped, portrait phone photos sent to the model sideways
+- Files: backend/app/services/translation_service.py, backend/tests/test_audit_round6.py
+- Change: `ImageOps.exif_transpose` applied in `_prepare_for_model` before JPEG re-encoding (which strips EXIF). Reproduced: a 400x200 image with orientation=6 reached the model as 400x200 instead of 200x400.
+- Tests: tests/test_audit_round6.py (failed before fix) + full suite
+- Result: PASSED (34 passed)
+
+### BUG-005 (LOW) — Camera capture at native resolution could exceed the 4000px API limit; preview object URLs leaked
+- Files: frontend/src/components/CameraCapture.tsx, frontend/src/components/UploadCard.tsx
+- Change: capture canvas scaled to max 4000px per side; object URL revoked on change/unmount.
+- Tests: NOT RUN (frontend dependencies not installed; no frontend test suite exists)
