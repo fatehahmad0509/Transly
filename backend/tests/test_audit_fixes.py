@@ -1,6 +1,5 @@
 """Regression tests for the security-audit fixes."""
 
-import asyncio
 from datetime import date
 from types import SimpleNamespace
 

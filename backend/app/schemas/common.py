@@ -10,7 +10,7 @@ Error (see exceptions.handlers for how these are produced):
     {"success": false, "message": "...", "error": {"code": "...", "details": {...}}}
 """
 
-from typing import Any, Generic, TypeVar
+from typing import Generic, TypeVar
 
 from pydantic import BaseModel
 

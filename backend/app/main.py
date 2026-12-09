@@ -40,8 +40,9 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Order matters: Starlette applies middleware in reverse of add order, so
-# BlockedUserMiddleware (added last) runs first, then RateLimitMiddleware.
+# Order matters: Starlette applies middleware in reverse of add order, so the
+# LAST one added is the outermost. Request flow, outermost first:
+# CORS -> RequestSizeLimit -> BlockedUser -> RateLimit -> routing.
 app.add_middleware(RateLimitMiddleware)
 app.add_middleware(BlockedUserMiddleware)
 # Added last => outermost: oversized bodies are rejected before anything else

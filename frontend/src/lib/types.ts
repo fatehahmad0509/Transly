@@ -75,10 +75,9 @@ export interface PaginatedTranslationHistory {
   pagination: PaginationMeta;
 }
 
-// A curated set of target languages. The backend accepts any free-text
-// string (it's forwarded straight into the model prompt), but a fixed
-// list here means every user gets the exact same, known-good string
-// instead of relying on the model to interpret arbitrary spelling.
+// The target languages offered in the UI. The backend only accepts values
+// from its own fixed allow-list (backend/app/constants/languages.py) because
+// the value is interpolated into the model prompt. Keep both lists in sync.
 export const TARGET_LANGUAGES = [
   { code: "tr", label: "Türkçe", value: "Turkish" },
   { code: "en", label: "English", value: "English" },

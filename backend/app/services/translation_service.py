@@ -131,11 +131,17 @@ class TranslationService:
             await self._release(user, day)
             raise
 
+        # The model echoes target_language back, but that value is model
+        # output (it can be steered by text inside the image). Always use the
+        # validated, canonical value so it fits the String(50) column and
+        # what the client sees matches what was stored.
+        result = result.model_copy(update={"target_language": target_language})
+
         translation = Translation(
             user_id=user.id,
             media_type=MediaTypeEnum.IMAGE,
             detected_languages=result.detected_languages,
-            target_language=result.target_language,
+            target_language=target_language,
             response_json=result.model_dump(),
         )
         await self._translation_repository.create(translation)
@@ -150,7 +156,9 @@ class TranslationService:
     async def get_history(
         self, user_id: uuid.UUID, page: int, page_size: int
     ) -> PaginatedTranslationHistory:
-        cached = await self._cache_service.get_history(user_id, page, page_size)
+        # Capture the generation BEFORE reading the DB (see CacheService).
+        generation = await self._cache_service.get_history_generation(user_id)
+        cached = await self._cache_service.get_history(user_id, generation, page, page_size)
         if cached is not None:
             logger.info("cache HIT user=%s page=%s page_size=%s", user_id, page, page_size)
             return PaginatedTranslationHistory.model_validate(cached)
@@ -172,7 +180,7 @@ class TranslationService:
         )
 
         await self._cache_service.set_history(
-            user_id, page, page_size, response.model_dump(mode="json")
+            user_id, generation, page, page_size, response.model_dump(mode="json")
         )
         return response
 

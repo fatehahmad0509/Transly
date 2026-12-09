@@ -48,7 +48,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         request: Request, exc: RequestValidationError
     ) -> JSONResponse:
         return _error_response(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            422,
             "Validation failed",
             ErrorCode.VALIDATION_ERROR,
             # Only JSON-safe fields are returned. Raw `exc.errors()` carries

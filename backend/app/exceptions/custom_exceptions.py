@@ -27,7 +27,7 @@ class AppException(Exception):
 
 
 class ValidationException(AppException):
-    status_code = status.HTTP_422_UNPROCESSABLE_ENTITY
+    status_code = 422  # HTTP_422_UNPROCESSABLE_{ENTITY,CONTENT} was renamed in Starlette
     error_code = ErrorCode.VALIDATION_ERROR
 
 

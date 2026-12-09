@@ -108,6 +108,7 @@ app/
 
   constants/
     plans.py                     Plan daily limits, retention window
+    languages.py                 Allowed target languages (prompt-injection guard)
     errors.py                    Machine-readable error codes
 
   exceptions/
@@ -203,7 +204,9 @@ database - there is no payment system or self-service upgrade endpoint.
 ## Database Index Strategy
 
 **users**
-- Unique index on `email` - used for login lookups.
+- Unique index on `email` - used for login lookups. Emails are stored
+  lowercased and looked up with a plain equality comparison so this index is
+  actually used.
 - Unique index on `username` - used for registration uniqueness checks.
 - Primary key index on `id` - automatic.
 
@@ -211,6 +214,9 @@ database - there is no payment system or self-service upgrade endpoint.
 - Composite unique index on `(user_id, date)` - a user can only have one
   usage row per day, and the row is always looked up by exactly this pair:
   `WHERE user_id = ? AND date = CURRENT_DATE`.
+- Index on `date` - used by the retention cleanup
+  (`DELETE ... WHERE date < cutoff`). Databases created before this index
+  existed need `migrations/2026_12_add_daily_usages_date_index.sql`.
 
 **translations**
 - Composite index on `(user_id, created_at)` - supports the history query
@@ -250,6 +256,11 @@ further requests from a blocked account before they even reach routing.
 4. On new translation creation or history deletion, all cached pages for
    that user are invalidated immediately.
 
+Invalidation is race-free: cached pages are keyed with a per-user
+"generation" counter that is bumped on every write. A request that read the
+database before a write stores its (now stale) page under the old
+generation, so it is never served.
+
 **Refresh tokens**, as described above, and **blocked-user flags** are also
 stored in Redis.
 
@@ -269,9 +280,9 @@ All responses use a standard envelope:
 |--------|-----------------------------|:--------------:|--------------------------------------------|
 | POST   | `/auth/register`             | No             | Create a new account                        |
 | POST   | `/auth/login`                 | No             | Log in, receive tokens                      |
-| POST   | `/auth/refresh`               | No             | Rotate an expired access token              |
+| POST   | `/auth/refresh`               | No             | Exchange a refresh token for a new pair     |
 | POST   | `/auth/logout`                | No             | Revoke a refresh token                      |
-| GET    | `/users/me`                   | Yes            | Current user's profile                      |
+| GET    | `/users/me`                   | Yes            | Current user's profile + quota snapshot     |
 | POST   | `/translate/image`            | Yes            | Translate text found in an uploaded image   |
 | GET    | `/translations/history`       | Yes            | Paginated translation history               |
 | DELETE | `/translations/history`       | Yes            | Delete all translation history              |
@@ -290,9 +301,9 @@ available at `/docs` once the app is running.
 
 Usage is tracked per calendar day in `daily_usages` (`usage_count` for
 images; the legacy `video_usage_count` column is no longer used), created lazily on first use each day (no
-reset job needed). Usage rows older than 10 days are purged automatically
-whenever a new usage record is created or updated - there is no separate
-cleanup job.
+reset job needed). The day boundary is 00:00 UTC. Usage rows older than 10
+days are purged automatically whenever a new daily usage record is created -
+there is no separate cleanup job.
 
 ### Database note
 

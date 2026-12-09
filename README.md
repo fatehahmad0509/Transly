@@ -19,7 +19,7 @@ transly/
   text in it is detected, its source language identified, and translated
   into your chosen target language.
 - **Accounts & quotas** — email/password auth with JWT access + refresh
-  tokens, and per-plan daily translation limits (FREE / PLUS / DEVELOPER),.
+  tokens, and per-plan daily translation limits (FREE / PLUS / DEVELOPER).
 - **Translation history** — paginated, cached, with a one-click "delete
   all" option.
 - **Production-minded backend** — layered architecture (router → service →
@@ -110,7 +110,7 @@ All responses use a standard envelope:
 |--------|--------------------------|:--------------:|--------------------------------------------------------------------------|
 | POST   | `/auth/register`         | No             | Create a new account                                                    |
 | POST   | `/auth/login`            | No             | Log in, receive tokens                                                  |
-| POST   | `/auth/refresh`          | No             | Rotate an expired access token                                          |
+| POST   | `/auth/refresh`          | No             | Exchange a refresh token for a new access/refresh pair (rotation)       |
 | POST   | `/auth/logout`           | No             | Revoke a refresh token                                                  |
 | GET    | `/users/me`              | Yes            | Current user's profile + quota snapshot                                 |
 | POST   | `/translate/image`       | Yes            | Translate text found in an uploaded image                               |
@@ -129,12 +129,13 @@ available at `/docs` once the backend is running.
 | PLUS      | 25                       |
 | DEVELOPER | Unlimited                |
 
-Usage resets daily.
+Usage resets daily at 00:00 UTC.
 Plan changes are applied directly in the database — there's no payment
 system or self-service upgrade flow.
 
 ## Known Limitations
 
+- **Default model is unverified.** `GROQ_MODEL` defaults to `qwen/qwen3.6-27b`; check it is currently available as a vision-capable model on your Groq account.
 - **Free-tier model limits.** The default Groq model (`GROQ_MODEL`) runs under Groq's rate limits; set `GROQ_MODEL` to any other vision-capable Groq model if it is retired or throttled.
 - **No CI pipeline** — the backend has a pytest suite (`cd backend && pytest`),
   but it is not run automatically yet. The frontend has no automated tests.

@@ -13,6 +13,8 @@ import uuid
 from redis.asyncio import Redis
 
 HISTORY_CACHE_TTL_SECONDS = 60 * 60 * 24  # 24 hours
+# Must be longer than HISTORY_CACHE_TTL_SECONDS (see set_history).
+_HISTORY_GENERATION_TTL_SECONDS = HISTORY_CACHE_TTL_SECONDS * 2
 
 
 class CacheService:
@@ -23,36 +25,50 @@ class CacheService:
     # Translation history cache
     # ------------------------------------------------------------------
 
-    @staticmethod
-    def _history_key(user_id: uuid.UUID, page: int, page_size: int) -> str:
-        return f"history:{user_id}:{page}:{page_size}"
+    # Every cached page is keyed with the user's current "generation".
+    # Invalidating bumps the generation, so pages cached before the bump can
+    # never be read again. A reader captures the generation BEFORE it queries
+    # the database and stores its result under that same generation: if a
+    # write (and therefore a bump) happens in between, the stale page lands
+    # under an old generation and is simply never served.
 
     @staticmethod
-    def _history_index_key(user_id: uuid.UUID) -> str:
-        return f"history_keys:{user_id}"
+    def _history_key(user_id: uuid.UUID, generation: str, page: int, page_size: int) -> str:
+        return f"history:{user_id}:{generation}:{page}:{page_size}"
 
-    async def get_history(self, user_id: uuid.UUID, page: int, page_size: int) -> dict | None:
-        cached = await self._redis.get(self._history_key(user_id, page, page_size))
+    @staticmethod
+    def _history_generation_key(user_id: uuid.UUID) -> str:
+        return f"history_gen:{user_id}"
+
+    async def get_history_generation(self, user_id: uuid.UUID) -> str:
+        value = await self._redis.get(self._history_generation_key(user_id))
+        return value if value is not None else "0"
+
+    async def get_history(
+        self, user_id: uuid.UUID, generation: str, page: int, page_size: int
+    ) -> dict | None:
+        cached = await self._redis.get(self._history_key(user_id, generation, page, page_size))
         return json.loads(cached) if cached is not None else None
 
     async def set_history(
-        self, user_id: uuid.UUID, page: int, page_size: int, payload: dict
+        self, user_id: uuid.UUID, generation: str, page: int, page_size: int, payload: dict
     ) -> None:
-        key = self._history_key(user_id, page, page_size)
-        await self._redis.set(key, json.dumps(payload, default=str), ex=HISTORY_CACHE_TTL_SECONDS)
-
-        # Track every cache key created for this user so it can be fully
-        # invalidated later without relying on a KEYS/SCAN pattern match.
-        index_key = self._history_index_key(user_id)
-        await self._redis.sadd(index_key, key)
-        await self._redis.expire(index_key, HISTORY_CACHE_TTL_SECONDS)
+        key = self._history_key(user_id, generation, page, page_size)
+        async with self._redis.pipeline(transaction=True) as pipe:
+            pipe.set(key, json.dumps(payload, default=str), ex=HISTORY_CACHE_TTL_SECONDS)
+            # The generation counter must outlive every page cached under it
+            # (otherwise it could restart at 0 and revive an old page).
+            pipe.expire(
+                self._history_generation_key(user_id), _HISTORY_GENERATION_TTL_SECONDS
+            )
+            await pipe.execute()
 
     async def invalidate_history(self, user_id: uuid.UUID) -> None:
-        index_key = self._history_index_key(user_id)
-        keys = await self._redis.smembers(index_key)
-        if keys:
-            await self._redis.delete(*keys)
-        await self._redis.delete(index_key)
+        key = self._history_generation_key(user_id)
+        async with self._redis.pipeline(transaction=True) as pipe:
+            pipe.incr(key)
+            pipe.expire(key, _HISTORY_GENERATION_TTL_SECONDS)
+            await pipe.execute()
 
     # ------------------------------------------------------------------
     # Global daily budget of paid model calls
@@ -88,6 +104,7 @@ class CacheService:
         await self._redis.set(f"refresh_token:{jti}", str(user_id), ex=ttl_seconds)
 
     async def get_refresh_token_owner(self, jti: str) -> str | None:
+        """Read-only lookup (no consumption); kept for tests and diagnostics."""
         return await self._redis.get(f"refresh_token:{jti}")
 
     async def consume_refresh_token(self, jti: str) -> str | None:

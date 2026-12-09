@@ -78,3 +78,28 @@
 - Change: added the `.env.example` / `.env.local.example` files the READMEs referenced (and un-ignored the latter); fixed MAX_IMAGE_DIMENSION default (4000), Next.js version (16), CORS and target_language notes, test-suite statement; documented /auth/logout, request_size_limit middleware and the missing env vars; removed 10 never-emitted ErrorCodes, NotFoundException, RateLimitExceededException, ErrorDetail; removed frontend messages for codes the backend never sends (IMAGE_TOO_LARGE renamed to the real PAYLOAD_TOO_LARGE); updated stale video comments. `CacheService.get_refresh_token_owner` and `unmark_user_blocked` and the legacy video column/migration were kept on purpose (used by a test / documented for existing databases).
 - Tests: backend pytest 36 passed; `tsc --noEmit` passed. `next build` NOT RUN.
 - Result: PASSED
+
+## 2026-12-09 — Audit follow-up: MEDIUM fixes, dead code and docs
+
+### BUG-007 (MEDIUM) — Stale history page could be cached for 24h (read/write race)
+- Files: backend/app/services/cache_service.py, backend/app/services/translation_service.py, backend/tests/test_medium_fixes.py
+- Change: cached pages are keyed with a per-user generation counter that `invalidate_history` bumps. `get_history` captures the generation before reading the DB and stores under it, so a page read before a concurrent write can never be served afterwards. The per-user key index set was removed.
+- Tests: tests/test_medium_fixes.py (3 cache tests, failed before the fix) + full suite
+- Result: PASSED (42 passed)
+
+### BUG-008 (MEDIUM) — Model-supplied target_language stored unvalidated (String(50) overflow -> HTTP 500 after a paid call, quota lost)
+- Files: backend/app/services/translation_service.py, backend/tests/test_medium_fixes.py
+- Change: the validated canonical language is stored and returned instead of the model's echoed value.
+- Tests: test_model_supplied_target_language_is_not_stored (failed before the fix) + full suite
+- Result: PASSED (42 passed)
+
+### PERF-001 (MEDIUM) — Login lookup and usage retention cleanup could not use an index
+- Files: backend/app/repositories/user_repository.py, backend/app/services/usage_service.py, backend/app/models/daily_usage.py, backend/migrations/2026_12_add_daily_usages_date_index.sql (new), backend/README.md, backend/tests/test_medium_fixes.py
+- Change: email lookup uses a plain equality on the lowercased value (emails are stored lowercased) so the unique index is used; the retention DELETE now runs only when a user's daily row is created (not on every translation) and is backed by a new index on daily_usages.date. Existing databases need the new migration SQL run by hand.
+- Tests: test_retention_cleanup_runs_only_when_daily_row_is_created (failed before the fix), test_daily_usage_date_index_is_declared + full suite. Index use against a real PostgreSQL was NOT RUN.
+- Result: PASSED (42 passed)
+
+### DOC/CLEAN (LOW) — second cleanup pass
+- Files: README.md, backend/README.md, backend/app/main.py, backend/app/models/translation.py, backend/app/schemas/common.py, backend/app/exceptions/*.py, backend/docker-compose.yml, backend/tests/test_audit_fixes.py, frontend/src/lib/types.ts, frontend/package.json, frontend/next.config.mjs
+- Change: corrected the target-language comment in types.ts (backend uses an allow-list), stale video docstring, middleware-order comment, README typos/refresh description/quota snapshot/UTC day/index strategy; documented the default-model caveat; removed unused imports, the broken `lint` script (no ESLint configured) and the obsolete compose `version` key; moved the NextConfig type annotation onto `nextConfig`; replaced the deprecated HTTP_422 constant.
+- Tests: backend suite 42 passed.

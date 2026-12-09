@@ -4,8 +4,8 @@ Usage service.
 Owns all business logic around daily translation quotas:
 - Lazily creates today's usage record on first use (no reset jobs needed).
 - Enforces per-plan daily limits (see constants.plans.PLAN_DAILY_LIMITS).
-- Purges usage records older than the retention window on every write,
-  as required (no separate cron job).
+- Purges usage records older than the retention window whenever a new
+  daily record is created (no separate cron job).
 """
 
 import uuid
@@ -34,6 +34,10 @@ class UsageService:
         usage = await self._usage_repository.get_today_usage(user_id, today, for_update=for_update)
         if usage is None:
             usage = await self._usage_repository.create_usage(user_id, today)
+            # Retention cleanup runs only when a user's first row of the day
+            # is created (once per user per day) instead of on every
+            # translation.
+            await self._cleanup_old_records()
         return usage
 
     async def _cleanup_old_records(self) -> None:
@@ -60,10 +64,6 @@ class UsageService:
             )
 
         usage = await self._usage_repository.increment_usage(usage)
-
-        # Required retention policy: keep only the last N days of usage
-        # history. Runs inline instead of a separate scheduled job.
-        await self._cleanup_old_records()
 
         # Commit right away: this releases the row lock and the DB
         # connection instead of holding them for the whole (slow) model

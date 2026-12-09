@@ -10,12 +10,15 @@ Indexes:
   usage record per day, and this is exactly how the row is looked up:
 
       WHERE user_id = ? AND date = CURRENT_DATE
+
+- Index on (date): used by the retention cleanup, which deletes rows older
+  than the cutoff across all users.
 """
 
 import uuid
 from datetime import date as date_type
 
-from sqlalchemy import Date, ForeignKey, Integer, UniqueConstraint
+from sqlalchemy import Date, ForeignKey, Index, Integer, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -26,6 +29,8 @@ class DailyUsage(Base):
     __tablename__ = "daily_usages"
     __table_args__ = (
         UniqueConstraint("user_id", "date", name="uq_daily_usages_user_id_date"),
+        # Supports the retention cleanup (DELETE ... WHERE date < cutoff).
+        Index("ix_daily_usages_date", "date"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(

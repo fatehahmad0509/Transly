@@ -8,7 +8,7 @@ repository.
 
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User
@@ -23,8 +23,10 @@ class UserRepository:
         return result.scalar_one_or_none()
 
     async def get_by_email(self, email: str) -> User | None:
-        result = await self._session.execute(select(User).where(func.lower(User.email) == email.lower())
-        )
+        # Emails are stored lowercased (see AuthService.register), so a plain
+        # comparison can use the unique index; wrapping the column in lower()
+        # would force a sequential scan on every login.
+        result = await self._session.execute(select(User).where(User.email == email.lower()))
         return result.scalar_one_or_none()
 
     async def get_by_username(self, username: str) -> User | None:

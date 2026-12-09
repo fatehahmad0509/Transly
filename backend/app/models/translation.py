@@ -15,13 +15,10 @@ Indexes:
 No index is created on `response_json`, `detected_languages`, or
 `target_language` since none of them are ever filtered or sorted on.
 
-`media_type` distinguishes image OCR translations from video (speech +
-on-screen text) translations. Both share this same table and the same
-`response_json` shape at the top level (success/detected_languages/
-target_language/translations/error) - only the individual translation
-items differ (video items carry an extra "type": "speech" |
-"on_screen_text" field), which is why a single JSONB column is enough
-without a schema migration on `response_json` itself.
+`media_type` is a legacy column from the removed video feature. Only IMAGE
+rows are created now; the VIDEO enum value is kept so existing databases and
+old history rows keep working. `response_json` holds the model result
+(success/detected_languages/target_language/translations/error).
 """
 
 import enum
