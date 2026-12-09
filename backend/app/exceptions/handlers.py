@@ -51,7 +51,16 @@ def register_exception_handlers(app: FastAPI) -> None:
             status.HTTP_422_UNPROCESSABLE_ENTITY,
             "Validation failed",
             ErrorCode.VALIDATION_ERROR,
-            {"errors": exc.errors()},
+            # Only JSON-safe fields are returned. Raw `exc.errors()` carries
+            # `ctx.error` (a ValueError instance from custom validators, which
+            # JSON cannot serialize -> HTTP 500) and `input` (which would echo
+            # the client's submitted values, e.g. a too-short password).
+            {
+                "errors": [
+                    {"type": e["type"], "loc": list(e["loc"]), "msg": e["msg"]}
+                    for e in exc.errors()
+                ]
+            },
         )
 
     @app.exception_handler(Exception)

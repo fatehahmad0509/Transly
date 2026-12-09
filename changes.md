@@ -13,3 +13,11 @@
 - Change: commit before invalidate_history in translate_image and delete_history.
 - Tests: test_history_cache_invalidated_only_after_commit + full suite
 - Result: PASSED (31 passed)
+
+## 2026-12-09 — Autonomous code audit (round 5)
+
+### BUG-003 (MEDIUM) — Custom validator failure returned HTTP 500; 422 body echoed raw input
+- Files: backend/app/exceptions/handlers.py, backend/tests/test_audit_round5.py
+- Change: RequestValidationError handler now returns only JSON-safe `type`/`loc`/`msg`. `exc.errors()` contained a `ValueError` instance (ctx.error) for `RegisterRequest.validate_username`, which JSON cannot serialize, so e.g. username "bad name!" produced a 500. `input` is no longer echoed back either.
+- Tests: tests/test_audit_round5.py (2 tests, failed before fix) + full suite
+- Result: PASSED (33 passed)
