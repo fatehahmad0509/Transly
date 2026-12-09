@@ -54,4 +54,9 @@ def create_refresh_token(user_id: str) -> tuple[str, str, datetime]:
 
 def decode_token(token: str) -> dict[str, Any]:
     """Decode and verify a JWT. Raises jwt.PyJWTError on failure."""
-    return jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
+    return jwt.decode(
+        token,
+        settings.JWT_SECRET,
+        algorithms=[settings.JWT_ALGORITHM],
+        options={"require": ["exp", "iat", "sub", "type"]},
+    )

@@ -10,6 +10,7 @@ import asyncio
 import uuid
 
 import jwt as pyjwt
+from sqlalchemy.exc import IntegrityError
 
 from app.core.config import settings
 from app.core.security import hash_password, verify_password
@@ -49,7 +50,14 @@ class AuthService:
             email=payload.email.lower(),
             password_hash=await asyncio.to_thread(hash_password, payload.password),
         )
-        return await self._user_repository.create(user)
+        try:
+            return await self._user_repository.create(user)
+        except IntegrityError as exc:
+            # Two concurrent registrations passed the checks above; the unique
+            # indexes on email/username are the real guard.
+            raise ConflictException(
+                "An account with this email or username already exists"
+            ) from exc
 
     async def _issue_tokens(self, user_id: uuid.UUID) -> TokenResponse:
         access_token = create_access_token(str(user_id))
@@ -91,7 +99,10 @@ class AuthService:
         jti = payload.get("jti")
         user_id = payload.get("sub")
 
-        stored_owner = await self._cache_service.get_refresh_token_owner(jti)
+        if not jti or not user_id:
+            raise AuthenticationException("Invalid refresh token")
+
+        stored_owner = await self._cache_service.consume_refresh_token(jti)
         if stored_owner is None or stored_owner != str(user_id):
             raise AuthenticationException("Refresh token has been revoked or has expired")
 
@@ -101,7 +112,6 @@ class AuthService:
         if user.is_blocked:
             raise ForbiddenException("This account has been blocked")
 
-        # Rotate: the old refresh token is revoked as soon as it is used,
-        # and a brand-new access/refresh pair is issued.
-        await self._cache_service.revoke_refresh_token(jti)
+        # Rotation: the old token was already consumed atomically above;
+        # a brand-new access/refresh pair is issued.
         return await self._issue_tokens(user.id)

@@ -90,5 +90,11 @@ class CacheService:
     async def get_refresh_token_owner(self, jti: str) -> str | None:
         return await self._redis.get(f"refresh_token:{jti}")
 
+    async def consume_refresh_token(self, jti: str) -> str | None:
+        """Atomically fetch AND delete the token (GETDEL). Only one of several
+        concurrent refresh calls can get the owner back, so a refresh token
+        can never be redeemed twice."""
+        return await self._redis.getdel(f"refresh_token:{jti}")
+
     async def revoke_refresh_token(self, jti: str) -> None:
         await self._redis.delete(f"refresh_token:{jti}")
