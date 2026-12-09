@@ -27,7 +27,7 @@ from app.core.config import settings
 from app.database.redis import get_redis_client
 from app.utils.jwt import decode_token
 
-_AUTH_PATHS = {"/auth/login", "/auth/register", "/auth/refresh"}
+_AUTH_PATHS = {"/auth/login", "/auth/register", "/auth/refresh", "/auth/logout"}
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):

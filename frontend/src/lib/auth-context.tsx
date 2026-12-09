@@ -173,6 +173,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [withAuth]);
 
   const logout = useCallback(() => {
+    const refresh = refreshTokenRef.current;
+    if (refresh) void api.logoutRequest(refresh);
     clearSession();
   }, [clearSession]);
 

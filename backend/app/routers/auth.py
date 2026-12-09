@@ -67,3 +67,16 @@ async def refresh(
 ) -> StandardResponse[TokenResponse]:
     tokens = await auth_service.refresh(payload.refresh_token)
     return StandardResponse(message="Token refreshed successfully", data=tokens)
+
+
+@router.post(
+    "/logout",
+    response_model=StandardResponse[None],
+    summary="Revoke a refresh token (server-side logout)",
+)
+async def logout(
+    payload: RefreshRequest,
+    auth_service: AuthService = Depends(get_auth_service),
+) -> StandardResponse[None]:
+    await auth_service.logout(payload.refresh_token)
+    return StandardResponse(message="Logged out", data=None)

@@ -115,3 +115,15 @@ class AuthService:
         # Rotation: the old token was already consumed atomically above;
         # a brand-new access/refresh pair is issued.
         return await self._issue_tokens(user.id)
+
+    async def logout(self, refresh_token: str) -> None:
+        """Revoke a refresh token. Idempotent: invalid/expired tokens are
+        ignored so logout never fails for the client. Only the token's own
+        jti is revoked, so one cannot revoke somebody else's session."""
+        try:
+            payload = decode_token(refresh_token)
+        except pyjwt.PyJWTError:
+            return
+        if payload.get("type") != "refresh" or not payload.get("jti"):
+            return
+        await self._cache_service.revoke_refresh_token(payload["jti"])

@@ -9,6 +9,7 @@ import uuid
 from datetime import date, timedelta
 
 from sqlalchemy import delete, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.plans import DAILY_USAGE_RETENTION_DAYS
@@ -31,10 +32,16 @@ class UsageRepository:
         return result.scalar_one_or_none()
 
     async def create_usage(self, user_id: uuid.UUID, today: date) -> DailyUsage:
-        usage = DailyUsage(user_id=user_id, date=today, usage_count=0)
-        self._session.add(usage)
-        await self._session.flush()
-        await self._session.refresh(usage)
+        # Concurrent first requests of the day would both see "no row" and
+        # the second INSERT would violate the unique constraint (HTTP 500).
+        # ON CONFLICT DO NOTHING + re-select (with row lock) makes it safe.
+        await self._session.execute(
+            pg_insert(DailyUsage)
+            .values(id=uuid.uuid4(), user_id=user_id, date=today, usage_count=0)
+            .on_conflict_do_nothing(constraint="uq_daily_usages_user_id_date")
+        )
+        usage = await self.get_today_usage(user_id, today, for_update=True)
+        assert usage is not None
         return usage
 
     async def increment_usage(self, usage: DailyUsage) -> DailyUsage:

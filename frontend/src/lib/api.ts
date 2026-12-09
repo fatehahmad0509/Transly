@@ -87,6 +87,15 @@ export async function refreshTokens(refresh_token: string): Promise<TokenPair> {
   return parseResponse<TokenPair>(res);
 }
 
+export async function logoutRequest(refresh_token: string): Promise<void> {
+  // Best effort: revokes the refresh token server-side.
+  await fetch(`${API_URL}/auth/logout`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh_token }),
+  }).catch(() => undefined);
+}
+
 // ---------------------------------------------------------------------------
 // Users
 // ---------------------------------------------------------------------------
