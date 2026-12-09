@@ -16,7 +16,12 @@ class RegisterRequest(BaseModel):
     def validate_username(cls, value: str) -> str:
         if not value.isalnum():
             raise ValueError("Username must contain only letters and numbers")
-        return value.lower()
+        lowered = value.lower()
+        # Lowercasing can lengthen a string ("İ" -> 2 code points); the stored
+        # value must still fit the String(50) column.
+        if len(lowered) > 50:
+            raise ValueError("Username must be at most 50 characters long")
+        return lowered
 
 
 class LoginRequest(BaseModel):

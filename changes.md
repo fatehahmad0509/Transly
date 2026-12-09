@@ -50,3 +50,11 @@
 - Change: next 14.2.35 -> 16.5.1 (React 18.3.1 kept; supported by next's peer range). tsconfig/next-env.d.ts were auto-updated by Next 16 (jsx: react-jsx). Lockfile committed so installs are reproducible. `.next/` ignored.
 - Tests: `npm audit --omit=dev` -> 0 vulnerabilities; `next build` PASSED (all 6 routes prerendered). Backend suite unaffected: 34 passed. Browser runtime check of camera/upload flow NOT RUN.
 - Result: PASSED (build/audit) / NOT RUN (manual UI)
+
+## 2026-12-09 — Autonomous code audit (round 8)
+
+### BUG-006 (MEDIUM) — Username that grows when lowercased overflowed String(50) -> HTTP 500 on register
+- Files: backend/app/schemas/auth.py, backend/tests/test_audit_round7.py
+- Change: `validate_username` now re-checks the length after `.lower()` (e.g. 50 x "İ" lowercases to 100 code points) and returns a 422 instead of hitting a DB DataError.
+- Tests: tests/test_audit_round7.py (1 failed before fix) + full suite
+- Result: PASSED (36 passed)
