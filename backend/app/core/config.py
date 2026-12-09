@@ -86,6 +86,15 @@ class Settings(BaseSettings):
 
     # Rate limiting
     RATE_LIMIT_PER_MINUTE: int = 60
+    # Much stricter per-IP limit for login/register/refresh (brute force).
+    AUTH_RATE_LIMIT_PER_MINUTE: int = 10
+    # Number of trusted reverse proxies in front of the app (e.g. 1 on
+    # Render). 0 = no proxy: the socket peer address is used and
+    # X-Forwarded-For is ignored entirely. With N > 0 the client IP is the
+    # N-th entry counted from the RIGHT of X-Forwarded-For, because each
+    # trusted proxy appends the address it saw; entries further left are
+    # client-controlled and can be spoofed.
+    TRUSTED_PROXY_HOPS: int = 0
 
     # CORS
     CORS_ORIGINS: list[str] = ["*"]

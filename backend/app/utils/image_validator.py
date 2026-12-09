@@ -20,6 +20,16 @@ from app.exceptions.custom_exceptions import InvalidImageException
 
 SUPPORTED_FORMATS = {"JPEG", "PNG", "WEBP"}
 
+# Hard cap on decoded pixels. Pillow only emits a warning (not an error)
+# between MAX_IMAGE_PIXELS and 2x that value, so the dimension check below
+# is what really protects memory; this is a second line of defense.
+Image.MAX_IMAGE_PIXELS = settings.MAX_IMAGE_DIMENSION * settings.MAX_IMAGE_DIMENSION
+
+_TOO_LARGE_MESSAGE = (
+    "Image resolution exceeds the maximum allowed dimension of "
+    f"{settings.MAX_IMAGE_DIMENSION}px"
+)
+
 
 def validate_image(file_bytes: bytes) -> Image.Image:
     """Validate raw image bytes and return the decoded Pillow image."""
@@ -35,7 +45,21 @@ def validate_image(file_bytes: bytes) -> Image.Image:
 
     try:
         probe = Image.open(io.BytesIO(file_bytes))
+        # Image.open only parses the header, so the format and the declared
+        # size can be checked BEFORE any pixel data is decoded. A tiny
+        # compressed file can otherwise expand to hundreds of MB in RAM.
+        image_format = probe.format
+        width, height = probe.size
+        if image_format not in SUPPORTED_FORMATS:
+            raise InvalidImageException(
+                f"Unsupported image format '{image_format}'. "
+                "Supported formats are: JPG, JPEG, PNG, WEBP"
+            )
+        if width > settings.MAX_IMAGE_DIMENSION or height > settings.MAX_IMAGE_DIMENSION:
+            raise InvalidImageException(_TOO_LARGE_MESSAGE)
         probe.verify()
+    except Image.DecompressionBombError as exc:
+        raise InvalidImageException(_TOO_LARGE_MESSAGE) from exc
     except (UnidentifiedImageError, OSError, ValueError) as exc:
         raise InvalidImageException("Uploaded file is not a valid image") from exc
 
@@ -44,20 +68,9 @@ def validate_image(file_bytes: bytes) -> Image.Image:
         # further operations, so the image is reopened for actual use.
         image = Image.open(io.BytesIO(file_bytes))
         image.load()
+    except Image.DecompressionBombError as exc:
+        raise InvalidImageException(_TOO_LARGE_MESSAGE) from exc
     except (UnidentifiedImageError, OSError, ValueError) as exc:
         raise InvalidImageException("Uploaded file is not a valid image") from exc
-
-    if image.format not in SUPPORTED_FORMATS:
-        raise InvalidImageException(
-            f"Unsupported image format '{image.format}'. "
-            "Supported formats are: JPG, JPEG, PNG, WEBP"
-        )
-
-    width, height = image.size
-    if width > settings.MAX_IMAGE_DIMENSION or height > settings.MAX_IMAGE_DIMENSION:
-        raise InvalidImageException(
-            "Image resolution exceeds the maximum allowed dimension of "
-            f"{settings.MAX_IMAGE_DIMENSION}px"
-        )
 
     return image

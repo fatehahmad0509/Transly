@@ -14,6 +14,7 @@ from app.database.session import engine
 from app.exceptions.handlers import register_exception_handlers
 from app.middlewares.blocked_user import BlockedUserMiddleware
 from app.middlewares.rate_limit import RateLimitMiddleware
+from app.middlewares.request_size_limit import RequestSizeLimitMiddleware
 from app.routers import auth, translations, users
 
 
@@ -50,6 +51,9 @@ app.add_middleware(
 # BlockedUserMiddleware (added last) runs first, then RateLimitMiddleware.
 app.add_middleware(RateLimitMiddleware)
 app.add_middleware(BlockedUserMiddleware)
+# Added last => outermost: oversized bodies are rejected before anything else
+# (including rate limiting and auth) touches the request.
+app.add_middleware(RequestSizeLimitMiddleware)
 
 register_exception_handlers(app)
 

@@ -50,7 +50,7 @@ def get_translation_service(
     summary="Translate all text found in an uploaded image",
 )
 async def translate_image(
-    target_language: str,
+    target_language: str = Query(..., max_length=50),
     image: UploadFile = File(...),
     user: User = Depends(get_current_active_user),
     translation_service: TranslationService = Depends(get_translation_service),
@@ -65,7 +65,7 @@ async def translate_image(
     summary="Translate speech and on-screen text found in an uploaded video (max 60s)",
 )
 async def translate_video(
-    target_language: str,
+    target_language: str = Query(..., max_length=50),
     video: UploadFile = File(...),
     user: User = Depends(get_current_active_user),
     translation_service: TranslationService = Depends(get_translation_service),

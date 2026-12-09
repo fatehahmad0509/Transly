@@ -13,11 +13,14 @@ media_type=VIDEO), and owns the paginated + cached history read path
 (shared across both media types) and history deletion.
 """
 
+import asyncio
 import logging
 import uuid
 
 from fastapi import UploadFile
 
+from app.constants.languages import SUPPORTED_TARGET_LANGUAGES, normalize_target_language
+from app.exceptions.custom_exceptions import ValidationException
 from app.models.translation import MediaTypeEnum, Translation
 from app.models.user import User
 from app.repositories.translation_repository import TranslationRepository
@@ -39,6 +42,21 @@ logger = logging.getLogger("transly.translation_service")
 _MIME_TYPES = {"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}
 
 
+def _resolve_target_language(target_language: str) -> str:
+    """Return the canonical language name or reject the request.
+
+    The value ends up inside the Gemini prompt, so only the fixed whitelist
+    is accepted (blocks prompt injection and oversized values).
+    """
+    canonical = normalize_target_language(target_language)
+    if canonical is None:
+        raise ValidationException(
+            "Unsupported target language",
+            {"field": "target_language", "supported": list(SUPPORTED_TARGET_LANGUAGES)},
+        )
+    return canonical
+
+
 class TranslationService:
     def __init__(
         self,
@@ -55,8 +73,11 @@ class TranslationService:
     async def translate_image(
         self, user: User, image: UploadFile, target_language: str
     ) -> TranslationResult:
+        target_language = _resolve_target_language(target_language)
         image_bytes = await image.read()
-        pil_image = validate_image(image_bytes)
+        # Pillow decoding is CPU-bound: run it off the event loop so other
+        # requests are not blocked while a large image is decoded.
+        pil_image = await asyncio.to_thread(validate_image, image_bytes)
         mime_type = _MIME_TYPES.get(pil_image.format or "", "image/jpeg")
 
         # Quota is checked and consumed before calling Gemini so that users
@@ -80,6 +101,7 @@ class TranslationService:
     async def translate_video(
         self, user: User, video: UploadFile, target_language: str
     ) -> VideoTranslationResult:
+        target_language = _resolve_target_language(target_language)
         video_bytes = await video.read()
         mime_type = await validate_video(video_bytes)
 
