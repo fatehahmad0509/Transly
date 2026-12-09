@@ -21,3 +21,11 @@
 - Change: RequestValidationError handler now returns only JSON-safe `type`/`loc`/`msg`. `exc.errors()` contained a `ValueError` instance (ctx.error) for `RegisterRequest.validate_username`, which JSON cannot serialize, so e.g. username "bad name!" produced a 500. `input` is no longer echoed back either.
 - Tests: tests/test_audit_round5.py (2 tests, failed before fix) + full suite
 - Result: PASSED (33 passed)
+
+## 2026-12-09 — Autonomous code audit (round 6)
+
+### SEC-001 (MEDIUM) — Frontend served without browser security headers
+- Files: frontend/next.config.mjs
+- Change: added X-Content-Type-Options, X-Frame-Options (clickjacking), Referrer-Policy, Permissions-Policy (camera allowed for CameraCapture only), HSTS; disabled X-Powered-By.
+- Tests: config loaded with node and headers() output checked. `next build` NOT RUN (frontend dependencies not installed in this clone). Backend suite unaffected: 33 passed.
+- Result: PASSED (config load) / NOT RUN (build)
