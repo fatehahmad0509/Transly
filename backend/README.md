@@ -100,6 +100,7 @@ app/
   middlewares/
     blocked_user.py             Fast-path blocked-user rejection
     rate_limit.py                Redis-backed rate limiter
+    request_size_limit.py        Rejects oversized request bodies early
 
   utils/
     image_validator.py           Pillow-based image validation
@@ -163,9 +164,15 @@ at `http://localhost:8000/docs`.
 | `GROQ_API_KEY`                 | Groq API key                                          | -                     |
 | `GROQ_MODEL`                   | Vision-capable Groq model used for translation        | `qwen/qwen3.6-27b`    |
 | `MAX_UPLOAD_SIZE_MB`           | Max accepted image size                               | `10`                  |
-| `MAX_IMAGE_DIMENSION`          | Max accepted width/height in pixels                   | `6000`                |
+| `MAX_IMAGE_DIMENSION`          | Max accepted width/height in pixels                   | `4000`                |
 | `RATE_LIMIT_PER_MINUTE`        | Requests allowed per identifier per minute            | `60`                  |
 | `AUTO_CREATE_TABLES`           | Create missing tables on startup (dev convenience)    | `True`                |
+| `GROQ_TIMEOUT_SECONDS`         | Timeout of a model API call                           | `60`                  |
+| `MAX_CONCURRENT_IMAGE_DECODES` | Images decoded at the same time per process           | `2`                   |
+| `GLOBAL_DAILY_AI_LIMIT`        | Cap on model calls per UTC day across all users (`0` = off) | `0`             |
+| `AUTH_RATE_LIMIT_PER_MINUTE`   | Per-IP limit for login/register/refresh/logout        | `10`                  |
+| `TRUSTED_PROXY_HOPS`           | Trusted reverse proxies in front of the app (`0` = none, `1` on Render) | `0` |
+| `CORS_ORIGINS`                 | Allowed frontend origin(s), comma-separated or JSON   | `http://localhost:3000` |
 
 See `.env.example` for the full list, including Docker Compose Postgres
 credentials.
@@ -220,9 +227,10 @@ database - there is no payment system or self-service upgrade endpoint.
    returns an access token (30 min) and a refresh token (30 days).
 3. Every subsequent request sends `Authorization: Bearer <access_token>`.
 4. `POST /auth/refresh` - exchanges a valid, non-revoked refresh token for
-   a brand-new access/refresh pair. The old refresh token is immediately
-   revoked (rotation), so a stolen-and-reused refresh token is detected
-   the moment the legitimate owner refreshes again.
+   a brand-new access/refresh pair. The old refresh token is consumed
+   atomically (rotation), so it can never be redeemed twice: a second use
+   of the same token is simply rejected.
+5. `POST /auth/logout` - revokes the given refresh token server-side.
 
 Refresh tokens are tracked in Redis by their unique `jti` claim, which is
 what makes rotation/revocation possible without an extra database table.
@@ -262,6 +270,7 @@ All responses use a standard envelope:
 | POST   | `/auth/register`             | No             | Create a new account                        |
 | POST   | `/auth/login`                 | No             | Log in, receive tokens                      |
 | POST   | `/auth/refresh`               | No             | Rotate an expired access token              |
+| POST   | `/auth/logout`                | No             | Revoke a refresh token                      |
 | GET    | `/users/me`                   | Yes            | Current user's profile                      |
 | POST   | `/translate/image`            | Yes            | Translate text found in an uploaded image   |
 | GET    | `/translations/history`       | Yes            | Paginated translation history               |

@@ -4,14 +4,10 @@ import type { AIErrorDetail } from "./types";
 const MESSAGES: Record<string, string> = {
   DAILY_LIMIT_EXCEEDED: "You've used up today's translation quota. You can try again tomorrow.",
   INVALID_IMAGE: "This file could not be read. Please try a different photo.",
-  IMAGE_TOO_LARGE: "The photo is too large. Please choose a smaller file.",
-  UNSUPPORTED_IMAGE_FORMAT: "This file format isn't supported. Use JPEG, PNG, or WEBP.",
+  PAYLOAD_TOO_LARGE: "The photo is too large. Please choose a smaller file.",
   TEXT_NOT_READABLE: "No readable text was found in the image. Try a clearer photo.",
   AI_SERVICE_ERROR: "The translation service is unreachable right now. Please try again shortly.",
   RATE_LIMIT_EXCEEDED: "You're sending requests too fast. Please try again shortly.",
-  INVALID_CREDENTIALS: "Incorrect email or password.",
-  EMAIL_ALREADY_EXISTS: "This email is already registered.",
-  USERNAME_ALREADY_EXISTS: "This username is already taken.",
   USER_BLOCKED: "This account has been blocked. Please contact support.",
 };
 

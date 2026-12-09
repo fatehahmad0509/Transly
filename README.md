@@ -32,7 +32,7 @@ transly/
 PostgreSQL (asyncpg) · Redis · PyJWT · Pydantic v2 · Pillow · Groq API ·
 Docker
 
-**Frontend:** Next.js 14 (App Router) · TypeScript · Tailwind CSS
+**Frontend:** Next.js 16 (App Router) · TypeScript · Tailwind CSS
 
 ## Getting Started
 
@@ -111,6 +111,7 @@ All responses use a standard envelope:
 | POST   | `/auth/register`         | No             | Create a new account                                                    |
 | POST   | `/auth/login`            | No             | Log in, receive tokens                                                  |
 | POST   | `/auth/refresh`          | No             | Rotate an expired access token                                          |
+| POST   | `/auth/logout`           | No             | Revoke a refresh token                                                  |
 | GET    | `/users/me`              | Yes            | Current user's profile + quota snapshot                                 |
 | POST   | `/translate/image`       | Yes            | Translate text found in an uploaded image                               |
 | GET    | `/translations/history`  | Yes            | Paginated translation history                                           |
@@ -135,8 +136,8 @@ system or self-service upgrade flow.
 ## Known Limitations
 
 - **Free-tier model limits.** The default Groq model (`GROQ_MODEL`) runs under Groq's rate limits; set `GROQ_MODEL` to any other vision-capable Groq model if it is retired or throttled.
-- **No automated tests or CI pipeline** — the project has been tested
-  manually end-to-end, but doesn't yet include a test suite.
+- **No CI pipeline** — the backend has a pytest suite (`cd backend && pytest`),
+  but it is not run automatically yet. The frontend has no automated tests.
 - **No Alembic / migration tool** — schema changes are applied by hand
   (see `backend/migrations/`) rather than through a migration framework.
 

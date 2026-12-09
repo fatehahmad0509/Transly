@@ -36,11 +36,6 @@ class ConflictException(AppException):
     error_code = ErrorCode.CONFLICT
 
 
-class NotFoundException(AppException):
-    status_code = status.HTTP_404_NOT_FOUND
-    error_code = ErrorCode.NOT_FOUND
-
-
 class AuthenticationException(AppException):
     status_code = status.HTTP_401_UNAUTHORIZED
     error_code = ErrorCode.UNAUTHORIZED
@@ -54,11 +49,6 @@ class ForbiddenException(AppException):
 class UsageLimitExceededException(AppException):
     status_code = status.HTTP_429_TOO_MANY_REQUESTS
     error_code = ErrorCode.DAILY_LIMIT_EXCEEDED
-
-
-class RateLimitExceededException(AppException):
-    status_code = status.HTTP_429_TOO_MANY_REQUESTS
-    error_code = ErrorCode.RATE_LIMIT_EXCEEDED
 
 
 class InvalidImageException(AppException):

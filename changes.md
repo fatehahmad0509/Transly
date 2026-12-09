@@ -70,3 +70,11 @@
 - Files: frontend/src/lib/auth-context.tsx
 - Change: withAuth now shares one in-flight refresh promise between concurrent callers.
 - Tests: `tsc --noEmit` PASSED; `next build` PASSED. No frontend test suite exists; backend suite unaffected (36 passed).
+
+## 2026-12-09 — Dead code and documentation cleanup
+
+### DOC/CLEAN (LOW) — stale docs, missing example env files, unused code
+- Files: README.md, backend/README.md, frontend/README.md, .gitignore, backend/.env.example (new), frontend/.env.local.example (new), backend/app/constants/errors.py, backend/app/exceptions/custom_exceptions.py, backend/app/schemas/common.py, backend/app/models/daily_usage.py, frontend/src/lib/friendly-error.ts
+- Change: added the `.env.example` / `.env.local.example` files the READMEs referenced (and un-ignored the latter); fixed MAX_IMAGE_DIMENSION default (4000), Next.js version (16), CORS and target_language notes, test-suite statement; documented /auth/logout, request_size_limit middleware and the missing env vars; removed 10 never-emitted ErrorCodes, NotFoundException, RateLimitExceededException, ErrorDetail; removed frontend messages for codes the backend never sends (IMAGE_TOO_LARGE renamed to the real PAYLOAD_TOO_LARGE); updated stale video comments. `CacheService.get_refresh_token_owner` and `unmark_user_blocked` and the legacy video column/migration were kept on purpose (used by a test / documented for existing databases).
+- Tests: backend pytest 36 passed; `tsc --noEmit` passed. `next build` NOT RUN.
+- Result: PASSED

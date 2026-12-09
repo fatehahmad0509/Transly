@@ -17,11 +17,6 @@ from pydantic import BaseModel
 T = TypeVar("T")
 
 
-class ErrorDetail(BaseModel):
-    code: str
-    details: dict[str, Any] | None = None
-
-
 class StandardResponse(BaseModel, Generic[T]):
     success: bool = True
     message: str = "Success"

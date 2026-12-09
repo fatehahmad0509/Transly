@@ -54,16 +54,15 @@ Open http://localhost:3000.
 
 ## Target language list
 
-The backend's `target_language` field accepts free text (it's forwarded
-straight into the model prompt). Rather than a free-text input, this UI
-uses a fixed dropdown (`TARGET_LANGUAGES` in `src/lib/types.ts`) so every
-request sends one exact, known-good string. Add more languages there as
-needed.
+The backend only accepts `target_language` values from a fixed allow-list
+(`backend/app/constants/languages.py`), because the value ends up in the model
+prompt. This UI uses a dropdown (`TARGET_LANGUAGES` in `src/lib/types.ts`) so
+every request sends one exact, known-good string. When you add a language, add
+it to **both** `TARGET_LANGUAGES` and the backend list.
 
 ## Notes for production
 
-- Update the backend's `CORS_ORIGINS` env var to your deployed frontend
-  domain once you have one (it's currently `["*"]`, which works but is
-  broader than necessary).
+- Set the backend's `CORS_ORIGINS` env var to your deployed frontend origin
+  (the default only allows `http://localhost:3000`; wildcards are not used).
 - Access tokens live 30 minutes; the app refreshes them automatically, but a
   fully expired refresh token logs the user out and redirects to `/login`.

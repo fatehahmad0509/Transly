@@ -1,11 +1,9 @@
 """
 DailyUsage model.
 
-Tracks how many translations a user has performed on a given calendar day,
-split into `usage_count` (image translations) and `video_usage_count`
-(video translations) since each has its own per-plan daily limit. No
-counters are stored on the `users` table so quota data stays isolated
-and easy to purge (see retention policy below).
+Tracks how many image translations a user has performed on a given calendar
+day (`usage_count`). No counters are stored on the `users` table so quota data
+stays isolated and easy to purge (see retention policy below).
 
 Indexes:
 - Composite unique index on (user_id, date): a user can only have a single
@@ -40,9 +38,8 @@ class DailyUsage(Base):
     )
     date: Mapped[date_type] = mapped_column(Date, nullable=False)
     usage_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
-    # Separate counter for video translations - tracked independently from
-    # `usage_count` (image translations) since the two features have their
-    # own daily limits (see constants.plans.VIDEO_DAILY_LIMITS).
+    # Legacy column from the removed video feature. Unused by the app; kept so
+    # existing databases (which already have it) keep working.
     video_usage_count: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
     )
