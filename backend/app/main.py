@@ -40,13 +40,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 # Order matters: Starlette applies middleware in reverse of add order, so
 # BlockedUserMiddleware (added last) runs first, then RateLimitMiddleware.
 app.add_middleware(RateLimitMiddleware)
@@ -54,6 +47,16 @@ app.add_middleware(BlockedUserMiddleware)
 # Added last => outermost: oversized bodies are rejected before anything else
 # (including rate limiting and auth) touches the request.
 app.add_middleware(RequestSizeLimitMiddleware)
+# CORS must be the OUTERMOST layer: otherwise 413/429/403 responses produced
+# by the middlewares above carry no Access-Control-Allow-Origin header and the
+# browser reports a generic network error instead of the real status.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 register_exception_handlers(app)
 

@@ -137,6 +137,10 @@ class TranslationService:
             response_json=result.model_dump(),
         )
         await self._translation_repository.create(translation)
+        # Commit BEFORE invalidating: otherwise a concurrent history request
+        # can re-populate the cache from the pre-commit state and keep
+        # serving it for 24h.
+        await self._translation_repository.commit()
         await self._cache_service.invalidate_history(user.id)
 
         return result
@@ -172,4 +176,5 @@ class TranslationService:
 
     async def delete_history(self, user_id: uuid.UUID) -> None:
         await self._translation_repository.delete_all_by_user(user_id)
+        await self._translation_repository.commit()
         await self._cache_service.invalidate_history(user_id)

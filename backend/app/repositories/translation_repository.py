@@ -43,3 +43,6 @@ class TranslationRepository:
 
     async def delete_all_by_user(self, user_id: uuid.UUID) -> None:
         await self._session.execute(delete(Translation).where(Translation.user_id == user_id))
+
+    async def commit(self) -> None:
+        await self._session.commit()
