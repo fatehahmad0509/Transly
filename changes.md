@@ -42,3 +42,11 @@
 - Files: frontend/src/components/CameraCapture.tsx, frontend/src/components/UploadCard.tsx
 - Change: capture canvas scaled to max 4000px per side; object URL revoked on change/unmount.
 - Tests: NOT RUN (frontend dependencies not installed; no frontend test suite exists)
+
+## 2026-12-09 — Autonomous code audit (round 7)
+
+### SEC-002 (HIGH) — next@14.2.35 had multiple published advisories
+- Files: frontend/package.json, frontend/package-lock.json (new, ARCH-001), frontend/tsconfig.json, frontend/next-env.d.ts, .gitignore
+- Change: next 14.2.35 -> 16.5.1 (React 18.3.1 kept; supported by next's peer range). tsconfig/next-env.d.ts were auto-updated by Next 16 (jsx: react-jsx). Lockfile committed so installs are reproducible. `.next/` ignored.
+- Tests: `npm audit --omit=dev` -> 0 vulnerabilities; `next build` PASSED (all 6 routes prerendered). Backend suite unaffected: 34 passed. Browser runtime check of camera/upload flow NOT RUN.
+- Result: PASSED (build/audit) / NOT RUN (manual UI)
