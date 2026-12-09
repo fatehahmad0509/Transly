@@ -18,6 +18,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 
+# Run as an unprivileged user (the app only needs to read /app).
+RUN useradd --system --no-create-home --uid 10001 transly
+USER transly
+
 EXPOSE 8000
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

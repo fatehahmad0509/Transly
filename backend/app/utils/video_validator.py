@@ -20,6 +20,7 @@ import asyncio
 import json
 import tempfile
 
+
 from app.core.config import settings
 from app.exceptions.custom_exceptions import InvalidVideoException
 
@@ -33,11 +34,24 @@ _SUPPORTED_FORMATS: dict[str, str] = {
 }
 
 
+_probe_semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_VIDEO_PROBES)
+
+
 async def _run_ffprobe(path: str) -> dict:
+    async with _probe_semaphore:
+        return await _run_ffprobe_unlimited(path)
+
+
+async def _run_ffprobe_unlimited(path: str) -> dict:
     proc = await asyncio.create_subprocess_exec(
         "ffprobe",
         "-v",
         "error",
+        # The input is attacker-controlled: only allow plain local files so
+        # a crafted playlist/concat file cannot make ffprobe open network
+        # URLs or other protocols.
+        "-protocol_whitelist",
+        "file",
         "-print_format",
         "json",
         "-show_format",
@@ -46,7 +60,14 @@ async def _run_ffprobe(path: str) -> dict:
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
-    stdout, _stderr = await proc.communicate()
+    try:
+        stdout, _stderr = await asyncio.wait_for(
+            proc.communicate(), timeout=settings.FFPROBE_TIMEOUT_SECONDS
+        )
+    except asyncio.TimeoutError as exc:
+        proc.kill()
+        await proc.wait()
+        raise InvalidVideoException("Video could not be validated in time") from exc
     if proc.returncode != 0 or not stdout:
         raise InvalidVideoException("Uploaded file is not a valid video")
 

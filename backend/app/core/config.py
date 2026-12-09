@@ -73,7 +73,16 @@ class Settings(BaseSettings):
 
     # Uploads
     MAX_UPLOAD_SIZE_MB: int = 10
-    MAX_IMAGE_DIMENSION: int = 6000
+    # 4000x4000 = 16MP -> at most ~64MB decoded RGBA per image.
+    MAX_IMAGE_DIMENSION: int = 4000
+    # Max images/videos decoded or probed at the same time per process
+    # (bounds memory and CPU no matter how many requests arrive).
+    MAX_CONCURRENT_IMAGE_DECODES: int = 2
+    MAX_CONCURRENT_VIDEO_PROBES: int = 2
+    FFPROBE_TIMEOUT_SECONDS: int = 10
+    # Global cap on paid Gemini calls per UTC day across all users
+    # (protects the bill from mass account creation). 0 = disabled.
+    GLOBAL_DAILY_GEMINI_LIMIT: int = 0
 
     # Video uploads. Kept small on purpose: videos are sent to Gemini as
     # inline bytes (not the Files API), and the inline request size cap is

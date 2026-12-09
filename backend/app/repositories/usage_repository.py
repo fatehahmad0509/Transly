@@ -49,6 +49,18 @@ class UsageRepository:
         await self._session.refresh(usage)
         return usage
 
+    async def decrement_usage(
+        self, usage: DailyUsage, media_type: MediaTypeEnum = MediaTypeEnum.IMAGE
+    ) -> None:
+        if media_type == MediaTypeEnum.VIDEO:
+            usage.video_usage_count = max(usage.video_usage_count - 1, 0)
+        else:
+            usage.usage_count = max(usage.usage_count - 1, 0)
+        await self._session.flush()
+
+    async def commit(self) -> None:
+        await self._session.commit()
+
     async def delete_older_than(self, cutoff_date: date) -> None:
         await self._session.execute(delete(DailyUsage).where(DailyUsage.date < cutoff_date))
 

@@ -77,7 +77,25 @@ class UsageService:
         # history. Runs inline instead of a separate scheduled job.
         await self._cleanup_old_records()
 
+        # Commit right away: this releases the row lock and the DB
+        # connection instead of holding them for the whole (slow) Gemini
+        # call, so a user firing parallel requests cannot starve the pool.
+        await self._usage_repository.commit()
+
         return usage
+
+    async def refund_quota(
+        self,
+        user_id: uuid.UUID,
+        day: date_type,
+        media_type: MediaTypeEnum = MediaTypeEnum.IMAGE,
+    ) -> None:
+        """Give back one unit consumed by check_and_consume_quota (used when
+        the paid call fails, so the user is not charged for our error)."""
+        usage = await self._usage_repository.get_today_usage(user_id, day, for_update=True)
+        if usage is not None:
+            await self._usage_repository.decrement_usage(usage, media_type)
+        await self._usage_repository.commit()
 
     async def get_today_usage_count(self, user_id: uuid.UUID) -> int:
         usage = await self._usage_repository.get_today_usage(user_id, self._today())

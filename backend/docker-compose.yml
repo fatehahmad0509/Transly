@@ -18,10 +18,11 @@ services:
     container_name: transly_postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-transly}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-transly}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-transly}
+    # Bound to loopback only: never publish the database on all interfaces.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
@@ -29,8 +30,9 @@ services:
   redis:
     image: redis:7-alpine
     container_name: transly_redis
+    # Loopback only: Redis has no authentication here.
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     restart: unless-stopped

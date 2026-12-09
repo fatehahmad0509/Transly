@@ -6,6 +6,7 @@ refresh token exchange/rotation flow. Routers only translate HTTP requests
 into calls on this service - they contain no business logic themselves.
 """
 
+import asyncio
 import uuid
 
 import jwt as pyjwt
@@ -22,6 +23,9 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse
 from app.services.cache_service import CacheService
 from app.utils.jwt import create_access_token, create_refresh_token, decode_token
+
+
+_DUMMY_HASH = hash_password("transly-timing-equalizer")
 
 
 class AuthService:
@@ -42,8 +46,8 @@ class AuthService:
         user = User(
             full_name=payload.full_name,
             username=payload.username,
-            email=payload.email,
-            password_hash=hash_password(payload.password),
+            email=payload.email.lower(),
+            password_hash=await asyncio.to_thread(hash_password, payload.password),
         )
         return await self._user_repository.create(user)
 
@@ -62,7 +66,12 @@ class AuthService:
 
     async def login(self, payload: LoginRequest) -> TokenResponse:
         user = await self._user_repository.get_by_email(payload.email)
-        if user is None or not verify_password(payload.password, user.password_hash):
+        # bcrypt is CPU-bound (~250ms): run it in a thread so it cannot
+        # freeze the event loop. Always run one verification, even for an
+        # unknown email, so response time does not reveal which emails exist.
+        stored_hash = user.password_hash if user is not None else _DUMMY_HASH
+        password_ok = await asyncio.to_thread(verify_password, payload.password, stored_hash)
+        if user is None or not password_ok:
             raise AuthenticationException("Invalid email or password")
 
         if user.is_blocked:

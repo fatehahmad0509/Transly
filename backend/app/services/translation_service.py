@@ -16,11 +16,13 @@ media_type=VIDEO), and owns the paginated + cached history read path
 import asyncio
 import logging
 import uuid
+from datetime import date
 
 from fastapi import UploadFile
 
+from app.core.config import settings
 from app.constants.languages import SUPPORTED_TARGET_LANGUAGES, normalize_target_language
-from app.exceptions.custom_exceptions import ValidationException
+from app.exceptions.custom_exceptions import UsageLimitExceededException, ValidationException
 from app.models.translation import MediaTypeEnum, Translation
 from app.models.user import User
 from app.repositories.translation_repository import TranslationRepository
@@ -38,6 +40,9 @@ from app.utils.image_validator import validate_image
 from app.utils.video_validator import validate_video
 
 logger = logging.getLogger("transly.translation_service")
+
+# Bounds how many images are decoded at once (a 16MP image is ~64MB in RAM).
+_image_decode_semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_IMAGE_DECODES)
 
 _MIME_TYPES = {"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}
 
@@ -70,6 +75,32 @@ class TranslationService:
         self._gemini_service = gemini_service
         self._cache_service = cache_service
 
+    async def _reserve(self, user: User, media_type: MediaTypeEnum) -> date:
+        """Consume the user's quota (committed immediately, so no DB lock or
+        connection is held during the Gemini call) and, when configured,
+        one unit of the global daily Gemini budget."""
+        usage = await self._usage_service.check_and_consume_quota(
+            user.id, user.plan, media_type=media_type
+        )
+        day = usage.date
+
+        limit = settings.GLOBAL_DAILY_GEMINI_LIMIT
+        if limit > 0:
+            total = await self._cache_service.consume_global_budget(day.isoformat())
+            if total > limit:
+                await self._release(user, day, media_type)
+                raise UsageLimitExceededException(
+                    "The service has reached its daily capacity. Please try again tomorrow.",
+                    {"scope": "global"},
+                )
+        return day
+
+    async def _release(self, user: User, day: date, media_type: MediaTypeEnum) -> None:
+        """Undo _reserve when no paid call was made or the call failed."""
+        if settings.GLOBAL_DAILY_GEMINI_LIMIT > 0:
+            await self._cache_service.release_global_budget(day.isoformat())
+        await self._usage_service.refund_quota(user.id, day, media_type)
+
     async def translate_image(
         self, user: User, image: UploadFile, target_language: str
     ) -> TranslationResult:
@@ -77,14 +108,20 @@ class TranslationService:
         image_bytes = await image.read()
         # Pillow decoding is CPU-bound: run it off the event loop so other
         # requests are not blocked while a large image is decoded.
-        pil_image = await asyncio.to_thread(validate_image, image_bytes)
+        async with _image_decode_semaphore:
+            pil_image = await asyncio.to_thread(validate_image, image_bytes)
         mime_type = _MIME_TYPES.get(pil_image.format or "", "image/jpeg")
 
         # Quota is checked and consumed before calling Gemini so that users
         # who are already over their limit never trigger a paid API call.
-        await self._usage_service.check_and_consume_quota(user.id, user.plan)
-
-        result = await self._gemini_service.translate_image(image_bytes, mime_type, target_language)
+        day = await self._reserve(user, MediaTypeEnum.IMAGE)
+        try:
+            result = await self._gemini_service.translate_image(
+                image_bytes, mime_type, target_language
+            )
+        except Exception:
+            await self._release(user, day, MediaTypeEnum.IMAGE)
+            raise
 
         translation = Translation(
             user_id=user.id,
@@ -107,11 +144,14 @@ class TranslationService:
 
         # Same ordering as translate_image: quota is checked and consumed
         # against the video-specific limit before calling Gemini.
-        await self._usage_service.check_and_consume_quota(
-            user.id, user.plan, media_type=MediaTypeEnum.VIDEO
-        )
-
-        result = await self._gemini_service.translate_video(video_bytes, mime_type, target_language)
+        day = await self._reserve(user, MediaTypeEnum.VIDEO)
+        try:
+            result = await self._gemini_service.translate_video(
+                video_bytes, mime_type, target_language
+            )
+        except Exception:
+            await self._release(user, day, MediaTypeEnum.VIDEO)
+            raise
 
         translation = Translation(
             user_id=user.id,

@@ -35,9 +35,14 @@ services:
       - key: MAX_UPLOAD_SIZE_MB
         value: "10"
       - key: MAX_IMAGE_DIMENSION
-        value: "6000"
+        value: "4000"
       - key: RATE_LIMIT_PER_MINUTE
         value: "60"
+      # Render puts exactly one reverse proxy in front of the service.
+      # Without this every client shares the proxy's IP and one attacker
+      # can exhaust the per-IP auth rate limit for everybody.
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
       - key: CORS_ORIGINS
         value: '["*"]'
 
