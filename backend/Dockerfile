@@ -6,11 +6,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # libpq-dev + gcc are required to build asyncpg/psycopg-related wheels on
-# some platforms; ffmpeg provides ffprobe, used to validate uploaded
-# videos (format/duration) before they are sent to Gemini. Kept minimal
-# and removed from the apt cache afterwards.
+# some platforms. Kept minimal and removed from the apt cache afterwards.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libpq-dev gcc ffmpeg \
+    && apt-get install -y --no-install-recommends libpq-dev gcc \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .

@@ -66,11 +66,6 @@ class InvalidImageException(AppException):
     error_code = ErrorCode.INVALID_IMAGE
 
 
-class InvalidVideoException(AppException):
-    status_code = status.HTTP_400_BAD_REQUEST
-    error_code = ErrorCode.INVALID_VIDEO
-
-
-class GeminiServiceException(AppException):
+class AIServiceException(AppException):
     status_code = status.HTTP_502_BAD_GATEWAY
-    error_code = ErrorCode.GEMINI_SERVICE_ERROR
+    error_code = ErrorCode.AI_SERVICE_ERROR

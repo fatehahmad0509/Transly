@@ -31,7 +31,7 @@ Open http://localhost:3000.
   schemas exactly (`StandardResponse`, `UserProfile`, `TranslationResult`,
   etc.). Keep these in sync if you change the backend's `app/schemas/*`.
 - `src/lib/api.ts` — one function per endpoint (`register`, `login`,
-  `refreshTokens`, `getMe`, `translateImage`, `translateVideo`, `getHistory`,
+  `refreshTokens`, `getMe`, `translateImage`, `getHistory`,
   `deleteHistory`). Every function throws `ApiError` (with the backend's
   error `code`) on failure.
 - `src/lib/auth-context.tsx` — stores the access/refresh token pair in
@@ -48,7 +48,6 @@ Open http://localhost:3000.
 | `/login`            | Sign in                                                |
 | `/register`         | Create an account (auto logs in after, since `/auth/register` doesn't return tokens) |
 | `/translate`        | Upload a photo, pick a target language, see results   |
-| `/translate/video`  | Upload a short video, see translated speech + on-screen text |
 | `/history`          | Paginated translation history, expandable, clear-all  |
 
 `/` just redirects to `/translate` or `/login` depending on session state.
@@ -56,7 +55,7 @@ Open http://localhost:3000.
 ## Target language list
 
 The backend's `target_language` field accepts free text (it's forwarded
-straight into the Gemini prompt). Rather than a free-text input, this UI
+straight into the model prompt). Rather than a free-text input, this UI
 uses a fixed dropdown (`TARGET_LANGUAGES` in `src/lib/types.ts`) so every
 request sends one exact, known-good string. Add more languages there as
 needed.

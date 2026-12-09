@@ -1,14 +1,14 @@
 """
 Image validation utility.
 
-Validates uploaded images before they are ever sent to Gemini:
+Validates uploaded images before they are ever sent to the model:
 - Rejects empty uploads.
 - Enforces a maximum file size.
 - Uses Pillow to actually decode the image (rejecting fake extensions -
   a `.png` that is really a text file, an executable, etc. will fail here).
 - Restricts accepted formats to JPEG, PNG and WEBP.
 - Rejects extremely large resolutions to protect against decompression
-  bomb style attacks and to keep Gemini request payloads reasonable.
+  bomb style attacks and to keep model request payloads reasonable.
 """
 
 import io

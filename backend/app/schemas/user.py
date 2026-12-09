@@ -29,8 +29,3 @@ class UserResponse(BaseModel):
     translations_used_today: int = 0
     translations_remaining_today: int | None = None
 
-    # Same snapshot, for video translations (tracked separately - see
-    # constants.plans.VIDEO_DAILY_LIMITS).
-    video_daily_limit: int | None = None
-    videos_used_today: int = 0
-    videos_remaining_today: int | None = None

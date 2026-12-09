@@ -26,8 +26,6 @@ class _BodyTooLarge(Exception):
 def _limit_for(path: str) -> int:
     if path == "/translate/image":
         return settings.MAX_UPLOAD_SIZE_MB * _MB + _MULTIPART_OVERHEAD
-    if path == "/translate/video":
-        return settings.MAX_VIDEO_UPLOAD_SIZE_MB * _MB + _MULTIPART_OVERHEAD
     # Every other endpoint only takes small JSON bodies.
     return 64 * 1024
 

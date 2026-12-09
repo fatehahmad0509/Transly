@@ -4,7 +4,6 @@ import type {
   TokenPair,
   TranslationResult,
   UserProfile,
-  VideoTranslationResult,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -121,25 +120,6 @@ export async function translateImage(
     body: formData,
   });
   return parseResponse<TranslationResult>(res);
-}
-
-export async function translateVideo(
-  accessToken: string,
-  video: File,
-  targetLanguage: string
-): Promise<VideoTranslationResult> {
-  const formData = new FormData();
-  formData.append("video", video);
-
-  const url = new URL(`${API_URL}/translate/video`);
-  url.searchParams.set("target_language", targetLanguage);
-
-  const res = await fetch(url.toString(), {
-    method: "POST",
-    headers: authHeaders(accessToken),
-    body: formData,
-  });
-  return parseResponse<VideoTranslationResult>(res);
 }
 
 export async function getHistory(

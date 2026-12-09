@@ -2,7 +2,7 @@
 
 Transly lets users snap a photo or pick an image from their gallery
 and get every piece of text inside it detected and translated, powered by
-Google Gemini Vision. This repository contains the backend API only.
+a Groq-hosted vision model. This repository contains the backend API only.
 
 ## Table of Contents
 
@@ -23,9 +23,8 @@ Google Gemini Vision. This repository contains the backend API only.
 ## Features
 
 - Register / login with email + password, JWT access + refresh tokens.
-- Upload an image, get all text in it detected and translated via Gemini Vision.
-- Upload a short video (max 60s), get spoken dialogue and on-screen text detected and translated via Gemini.
-- Per-plan daily translation quotas (FREE / PLUS / DEVELOPER), enforced server-side, tracked separately for image and video.
+- Upload an image, get all text in it detected and translated via a Groq vision model.
+- Per-plan daily translation quotas (FREE / PLUS / DEVELOPER), enforced server-side.
 - Paginated translation history, cached in Redis.
 - Blocked-user enforcement on every authenticated request.
 - Redis-backed rate limiting.
@@ -40,7 +39,7 @@ Router  ->  Service  ->  Repository  ->  Database
 
 - **Routers** only parse the HTTP request, call a service, and return a
   standard response. They contain no business logic.
-- **Services** hold all business logic (quota checks, token issuance, Gemini
+- **Services** hold all business logic (quota checks, token issuance, the model
   orchestration, cache invalidation, etc.) and depend on repositories and
   other services, never on the database directly.
 - **Repositories** are the only layer that issues SQLAlchemy queries.
@@ -74,7 +73,7 @@ app/
   schemas/
     auth.py                   Register/login/refresh/token schemas
     user.py                    UserResponse
-    translation.py             Gemini result + history schemas
+    translation.py             Model result + history schemas
     common.py                  StandardResponse, PaginationMeta
 
   routers/
@@ -90,7 +89,7 @@ app/
   services/
     auth_service.py            Registration, login, refresh rotation
     translation_service.py     Orchestrates the whole translate-image flow
-    gemini_service.py          The ONLY place that calls the Gemini API
+    groq_service.py            The ONLY place that calls the Groq API
     usage_service.py           Quota enforcement + retention cleanup
     cache_service.py           All Redis reads/writes
 
@@ -118,7 +117,7 @@ app/
 ## Tech Stack
 
 Python 3.13 - FastAPI - Uvicorn - SQLAlchemy (async) - PostgreSQL (asyncpg) -
-Redis - JWT (PyJWT) - Pydantic v2 - Pillow - Google Gemini API - Docker.
+Redis - JWT (PyJWT) - Pydantic v2 - Pillow - Groq API - Docker.
 
 > **Note on migrations:** Alembic is intentionally **not** used. Only
 > SQLAlchemy models are provided; schema migrations are managed manually.
@@ -133,7 +132,7 @@ Redis - JWT (PyJWT) - Pydantic v2 - Pillow - Google Gemini API - Docker.
 git clone <this-repo>
 cd transly
 cp .env.example .env
-# edit .env: at minimum set JWT_SECRET and GEMINI_API_KEY
+# edit .env: at minimum set JWT_SECRET and GROQ_API_KEY
 ```
 
 ### Run locally (without Docker)
@@ -161,12 +160,10 @@ at `http://localhost:8000/docs`.
 | `JWT_ALGORITHM`                | JWT signing algorithm                                 | `HS256`               |
 | `ACCESS_TOKEN_EXPIRE_MINUTES`  | Access token lifetime                                 | `30`                  |
 | `REFRESH_TOKEN_EXPIRE_DAYS`    | Refresh token lifetime                                | `30`                  |
-| `GEMINI_API_KEY`               | Google Gemini API key                                 | -                     |
-| `GEMINI_MODEL`                 | Gemini model used for vision requests                 | `gemini-3.1-flash-lite` |
+| `GROQ_API_KEY`                 | Groq API key                                          | -                     |
+| `GROQ_MODEL`                   | Vision-capable Groq model used for translation        | `qwen/qwen3.6-27b`    |
 | `MAX_UPLOAD_SIZE_MB`           | Max accepted image size                               | `10`                  |
 | `MAX_IMAGE_DIMENSION`          | Max accepted width/height in pixels                   | `6000`                |
-| `MAX_VIDEO_UPLOAD_SIZE_MB`     | Max accepted video size (sent inline to Gemini)       | `19`                  |
-| `MAX_VIDEO_DURATION_SECONDS`   | Max accepted video duration                           | `60`                  |
 | `RATE_LIMIT_PER_MINUTE`        | Requests allowed per identifier per minute            | `60`                  |
 | `AUTO_CREATE_TABLES`           | Create missing tables on startup (dev convenience)    | `True`                |
 
@@ -267,7 +264,6 @@ All responses use a standard envelope:
 | POST   | `/auth/refresh`               | No             | Rotate an expired access token              |
 | GET    | `/users/me`                   | Yes            | Current user's profile                      |
 | POST   | `/translate/image`            | Yes            | Translate text found in an uploaded image   |
-| POST   | `/translate/video`            | Yes            | Translate speech + on-screen text found in an uploaded video (max 60s) |
 | GET    | `/translations/history`       | Yes            | Paginated translation history               |
 | DELETE | `/translations/history`       | Yes            | Delete all translation history              |
 | GET    | `/health`                     | No             | Health check                                |
@@ -277,32 +273,21 @@ available at `/docs` once the app is running.
 
 ## Plans & Quotas
 
-| Plan      | Daily image translations | Daily video translations |
-|-----------|---------------------------|----------------------------|
-| FREE      | 5                          | 2                           |
-| PLUS      | 25                         | 5                            |
-| DEVELOPER | Unlimited                  | Unlimited                    |
+| Plan      | Daily image translations |
+|-----------|---------------------------|
+| FREE      | 5                          |
+| PLUS      | 25                         |
+| DEVELOPER | Unlimited                  |
 
 Usage is tracked per calendar day in `daily_usages` (`usage_count` for
-images, `video_usage_count` for videos - two independent counters,
-independently rate-limited), created lazily on first use each day (no
+images; the legacy `video_usage_count` column is no longer used), created lazily on first use each day (no
 reset job needed). Usage rows older than 10 days are purged automatically
 whenever a new usage record is created or updated - there is no separate
 cleanup job.
 
-Videos are capped at `MAX_VIDEO_DURATION_SECONDS` (60s) and
-`MAX_VIDEO_UPLOAD_SIZE_MB` (19MB) and are sent to Gemini as inline bytes
-in a single request (no Files API, no server-side storage of the raw
-video - only the translation result is persisted). `ffprobe` (from the
-`ffmpeg` package, installed in the Docker image) validates the container
-format and duration before any Gemini call is made.
+### Database note
 
-### Migrating an existing database
-
-If you're deploying this on top of a database that already has
-`translations` / `daily_usages` tables from before video support was
-added, run `migrations/2026_07_add_video_translation_support.sql` by hand
-once (see the note at the top of that file - there is no Alembic here,
-schema changes are applied manually). Fresh databases don't need it:
-`AUTO_CREATE_TABLES` will create both tables with the new columns already
-in place.
+Video translation was removed. The `media_type` enum, the `video_usage_count`
+column and `migrations/2026_07_add_video_translation_support.sql` are kept so
+existing databases and old history rows keep working; no schema change is
+needed.

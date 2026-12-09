@@ -1,8 +1,8 @@
 """
 Translation router.
 
-Contains no business logic. Image/video validation, quota checks, the
-Gemini call, persistence, and caching all happen inside
+Contains no business logic. Image validation, quota checks, the
+model call, persistence, and caching all happen inside
 TranslationService and its collaborators.
 """
 
@@ -19,18 +19,17 @@ from app.schemas.common import StandardResponse
 from app.schemas.translation import (
     PaginatedTranslationHistory,
     TranslationResult,
-    VideoTranslationResult,
 )
 from app.services.cache_service import CacheService
-from app.services.gemini_service import GeminiService
+from app.services.groq_service import GroqService
 from app.services.translation_service import TranslationService
 from app.services.usage_service import UsageService
 
 router = APIRouter(tags=["Translations"])
 
-# GeminiService holds a long-lived API client - a single instance is shared
+# GroqService holds a long-lived API client - a single instance is shared
 # across requests instead of being recreated per-request.
-_gemini_service = GeminiService()
+_groq_service = GroqService()
 
 
 def get_translation_service(
@@ -39,7 +38,7 @@ def get_translation_service(
     return TranslationService(
         translation_repository=TranslationRepository(db),
         usage_service=UsageService(UsageRepository(db)),
-        gemini_service=_gemini_service,
+        groq_service=_groq_service,
         cache_service=CacheService(redis),
     )
 
@@ -57,21 +56,6 @@ async def translate_image(
 ) -> StandardResponse[TranslationResult]:
     result = await translation_service.translate_image(user, image, target_language)
     return StandardResponse(message="Image translated successfully", data=result)
-
-
-@router.post(
-    "/translate/video",
-    response_model=StandardResponse[VideoTranslationResult],
-    summary="Translate speech and on-screen text found in an uploaded video (max 60s)",
-)
-async def translate_video(
-    target_language: str = Query(..., max_length=50),
-    video: UploadFile = File(...),
-    user: User = Depends(get_current_active_user),
-    translation_service: TranslationService = Depends(get_translation_service),
-) -> StandardResponse[VideoTranslationResult]:
-    result = await translation_service.translate_video(user, video, target_language)
-    return StandardResponse(message="Video translated successfully", data=result)
 
 
 @router.get(

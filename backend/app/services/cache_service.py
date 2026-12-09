@@ -55,12 +55,12 @@ class CacheService:
         await self._redis.delete(index_key)
 
     # ------------------------------------------------------------------
-    # Global daily budget of paid Gemini calls
+    # Global daily budget of paid model calls
     # ------------------------------------------------------------------
 
     async def consume_global_budget(self, day: str) -> int:
-        """Atomically count one Gemini call for `day`; returns the new total."""
-        key = f"gemini_budget:{day}"
+        """Atomically count one model call for `day`; returns the new total."""
+        key = f"ai_budget:{day}"
         async with self._redis.pipeline(transaction=True) as pipe:
             pipe.incr(key)
             pipe.expire(key, 60 * 60 * 48)
@@ -68,7 +68,7 @@ class CacheService:
         return int(total)
 
     async def release_global_budget(self, day: str) -> None:
-        await self._redis.decr(f"gemini_budget:{day}")
+        await self._redis.decr(f"ai_budget:{day}")
 
     # ------------------------------------------------------------------
     # Blocked-user flag (used by middlewares.blocked_user)

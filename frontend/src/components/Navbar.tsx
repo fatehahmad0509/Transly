@@ -7,7 +7,6 @@ import QuotaBadge from "./QuotaBadge";
 
 const NAV_ITEMS = [
   { href: "/translate", label: "Translate" },
-  { href: "/translate/video", label: "Translate Video" },
   { href: "/history", label: "History" },
 ];
 
@@ -50,8 +49,7 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           {user && (
             <div className="flex flex-wrap items-center gap-2">
-              <QuotaBadge user={user} kind="image" />
-              <QuotaBadge user={user} kind="video" />
+              <QuotaBadge user={user} />
             </div>
           )}
           <button

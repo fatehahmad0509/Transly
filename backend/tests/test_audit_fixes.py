@@ -8,16 +8,14 @@ import pytest
 
 from app.exceptions.custom_exceptions import (
     AuthenticationException,
-    GeminiServiceException,
-    InvalidVideoException,
+    AIServiceException,
     UsageLimitExceededException,
 )
-from app.models.translation import MediaTypeEnum
+
 from app.schemas.auth import LoginRequest, RegisterRequest
 from app.services import auth_service as auth_mod
 from app.services import translation_service as ts_mod
 from app.services.translation_service import TranslationService
-from app.utils import video_validator
 
 
 # ---------------------------------------------------------------- auth ----
@@ -75,13 +73,13 @@ class _FakeUsage:
         self.refunded = 0
         self.limit_hit = limit_hit
 
-    async def check_and_consume_quota(self, user_id, plan, media_type=MediaTypeEnum.IMAGE):
+    async def check_and_consume_quota(self, user_id, plan):
         if self.limit_hit:
             raise UsageLimitExceededException("limit", {})
         self.consumed += 1
         return SimpleNamespace(date=date(2026, 1, 1))
 
-    async def refund_quota(self, user_id, day, media_type=MediaTypeEnum.IMAGE):
+    async def refund_quota(self, user_id, day):
         self.refunded += 1
 
 
@@ -100,11 +98,11 @@ class _FakeCache:
         pass
 
 
-def _service(usage, cache, gemini):
+def _service(usage, cache, groq):
     return TranslationService(
         translation_repository=None,
         usage_service=usage,
-        gemini_service=gemini,
+        groq_service=groq,
         cache_service=cache,
     )
 
@@ -113,16 +111,16 @@ _USER = SimpleNamespace(id="u1", plan="FREE")
 
 
 @pytest.mark.asyncio
-async def test_failed_gemini_call_refunds_quota_and_budget(monkeypatch):
+async def test_failed_model_call_refunds_quota_and_budget(monkeypatch):
     import io
 
     from PIL import Image
 
-    monkeypatch.setattr(ts_mod.settings, "GLOBAL_DAILY_GEMINI_LIMIT", 10)
+    monkeypatch.setattr(ts_mod.settings, "GLOBAL_DAILY_AI_LIMIT", 10)
 
     class Boom:
         async def translate_image(self, *a):
-            raise GeminiServiceException("down")
+            raise AIServiceException("down")
 
     buf = io.BytesIO()
     Image.new("RGB", (20, 20)).save(buf, "PNG")
@@ -133,7 +131,7 @@ async def test_failed_gemini_call_refunds_quota_and_budget(monkeypatch):
 
     usage, cache = _FakeUsage(), _FakeCache()
     svc = _service(usage, cache, Boom())
-    with pytest.raises(GeminiServiceException):
+    with pytest.raises(AIServiceException):
         await svc.translate_image(_USER, Upload(), "English")
     assert usage.consumed == 1 and usage.refunded == 1
     assert cache.total == 0
@@ -141,60 +139,24 @@ async def test_failed_gemini_call_refunds_quota_and_budget(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_global_budget_blocks_and_rolls_back(monkeypatch):
-    monkeypatch.setattr(ts_mod.settings, "GLOBAL_DAILY_GEMINI_LIMIT", 1)
+    monkeypatch.setattr(ts_mod.settings, "GLOBAL_DAILY_AI_LIMIT", 1)
     usage, cache = _FakeUsage(), _FakeCache()
-    svc = _service(usage, cache, gemini=None)
+    svc = _service(usage, cache, groq=None)
 
-    await svc._reserve(_USER, MediaTypeEnum.IMAGE)  # 1st call fits
+    await svc._reserve(_USER)  # 1st call fits
     with pytest.raises(UsageLimitExceededException):
-        await svc._reserve(_USER, MediaTypeEnum.IMAGE)  # 2nd exceeds
+        await svc._reserve(_USER)  # 2nd exceeds
     assert cache.total == 1  # the rejected call was rolled back
     assert usage.refunded == 1
 
 
 @pytest.mark.asyncio
 async def test_global_budget_disabled_by_default():
-    assert ts_mod.settings.GLOBAL_DAILY_GEMINI_LIMIT == 0
+    assert ts_mod.settings.GLOBAL_DAILY_AI_LIMIT == 0
     cache = _FakeCache()
-    await _service(_FakeUsage(), cache, None)._reserve(_USER, MediaTypeEnum.IMAGE)
+    await _service(_FakeUsage(), cache, None)._reserve(_USER)
     assert cache.total == 0
 
-
-# -------------------------------------------------------------- ffprobe ----
-
-
-class _HangingProc:
-    returncode = None
-    killed = False
-
-    async def communicate(self):
-        await asyncio.sleep(30)
-
-    def kill(self):
-        self.killed = True
-
-    async def wait(self):
-        return 0
-
-
-@pytest.mark.asyncio
-async def test_ffprobe_timeout_kills_process(monkeypatch):
-    proc = _HangingProc()
-    captured = {}
-
-    async def fake_exec(*args, **kwargs):
-        captured["args"] = args
-        return proc
-
-    monkeypatch.setattr(video_validator.asyncio, "create_subprocess_exec", fake_exec)
-    monkeypatch.setattr(video_validator.settings, "FFPROBE_TIMEOUT_SECONDS", 0.1)
-
-    with pytest.raises(InvalidVideoException):
-        await video_validator._run_ffprobe("/tmp/x")
-
-    assert proc.killed
-    args = list(captured["args"])
-    assert args[args.index("-protocol_whitelist") + 1] == "file"
 
 
 def test_image_dimension_default_is_bounded():

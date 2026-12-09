@@ -3,12 +3,6 @@
 
 export type Plan = "FREE" | "PLUS" | "DEVELOPER";
 
-// Mirrors the backend's MAX_VIDEO_DURATION_SECONDS / MAX_VIDEO_UPLOAD_SIZE_MB
-// defaults, used only for an early, friendly client-side check before
-// upload - the backend re-validates both regardless.
-export const MAX_VIDEO_DURATION_SECONDS = 60;
-export const MAX_VIDEO_UPLOAD_SIZE_MB = 19;
-
 export interface StandardResponse<T> {
   success: boolean;
   message: string;
@@ -30,9 +24,6 @@ export interface UserProfile {
   daily_limit: number | null;
   translations_used_today: number;
   translations_remaining_today: number | null;
-  video_daily_limit: number | null;
-  videos_used_today: number;
-  videos_remaining_today: number | null;
 }
 
 export interface TokenPair {
@@ -50,16 +41,7 @@ export interface TranslationItem {
   translated: string;
 }
 
-export type VideoItemType = "speech" | "on_screen_text";
-
-export interface VideoTranslationItem {
-  type: VideoItemType;
-  source_language: string;
-  original: string;
-  translated: string;
-}
-
-export interface GeminiErrorDetail {
+export interface AIErrorDetail {
   code: string;
   message: string;
 }
@@ -69,15 +51,7 @@ export interface TranslationResult {
   detected_languages: string[];
   target_language: string;
   translations: TranslationItem[];
-  error: GeminiErrorDetail | null;
-}
-
-export interface VideoTranslationResult {
-  success: boolean;
-  detected_languages: string[];
-  target_language: string;
-  translations: VideoTranslationItem[];
-  error: GeminiErrorDetail | null;
+  error: AIErrorDetail | null;
 }
 
 export interface TranslationHistoryItem {
@@ -85,7 +59,7 @@ export interface TranslationHistoryItem {
   media_type: MediaType;
   detected_languages: string[];
   target_language: string;
-  response_json: TranslationResult | VideoTranslationResult;
+  response_json: TranslationResult;
   created_at: string;
 }
 
@@ -102,7 +76,7 @@ export interface PaginatedTranslationHistory {
 }
 
 // A curated set of target languages. The backend accepts any free-text
-// string (it's forwarded straight into the Gemini prompt), but a fixed
+// string (it's forwarded straight into the model prompt), but a fixed
 // list here means every user gets the exact same, known-good string
 // instead of relying on the model to interpret arbitrary spelling.
 export const TARGET_LANGUAGES = [

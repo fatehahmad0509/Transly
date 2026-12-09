@@ -2,7 +2,7 @@
 Allowed translation target languages.
 
 Must stay in sync with TARGET_LANGUAGES in the frontend
-(frontend/src/lib/types.ts). The value is interpolated into the Gemini
+(frontend/src/lib/types.ts). The value is interpolated into the model
 prompt, so it is validated against this fixed list instead of accepting
 arbitrary client-supplied text (prompt injection / cost abuse).
 """

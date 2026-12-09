@@ -26,9 +26,6 @@ export default function HistoryItemCard({ item }: { item: TranslationHistoryItem
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            <span className="shrink-0 text-base leading-none" title={item.media_type === "VIDEO" ? "Video" : "Photo"}>
-              {item.media_type === "VIDEO" ? "🎬" : "🖼️"}
-            </span>
             <LanguagePill tone="source">{item.detected_languages.join(", ") || "?"}</LanguagePill>
             <span className="shrink-0 text-ink-muted">→</span>
             <LanguagePill tone="target">{item.target_language}</LanguagePill>

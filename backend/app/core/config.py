@@ -6,11 +6,13 @@ All configuration values are loaded from environment variables (or a local
 be deployed to any environment simply by changing environment variables.
 """
 
+import json
 from functools import lru_cache
+from typing import Annotated
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -67,31 +69,21 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30
 
-    # Google Gemini
-    GEMINI_API_KEY: str
-    GEMINI_MODEL: str = "gemini-3.1-flash-lite"
+    # Groq (OpenAI-compatible API). GROQ_MODEL must be a vision-capable model.
+    GROQ_API_KEY: str
+    GROQ_MODEL: str = "qwen/qwen3.6-27b"
+    GROQ_TIMEOUT_SECONDS: int = 60
 
     # Uploads
     MAX_UPLOAD_SIZE_MB: int = 10
     # 4000x4000 = 16MP -> at most ~64MB decoded RGBA per image.
     MAX_IMAGE_DIMENSION: int = 4000
-    # Max images/videos decoded or probed at the same time per process
+    # Max images decoded at the same time per process
     # (bounds memory and CPU no matter how many requests arrive).
     MAX_CONCURRENT_IMAGE_DECODES: int = 2
-    MAX_CONCURRENT_VIDEO_PROBES: int = 2
-    FFPROBE_TIMEOUT_SECONDS: int = 10
-    # Global cap on paid Gemini calls per UTC day across all users
+    # Global cap on model API calls per UTC day across all users
     # (protects the bill from mass account creation). 0 = disabled.
-    GLOBAL_DAILY_GEMINI_LIMIT: int = 0
-
-    # Video uploads. Kept small on purpose: videos are sent to Gemini as
-    # inline bytes (not the Files API), and the inline request size cap is
-    # 20MB total (video + prompt text), so MAX_VIDEO_UPLOAD_SIZE_MB must
-    # stay comfortably under that. MAX_VIDEO_DURATION_SECONDS is the
-    # product-level cap (1 minute) enforced via ffprobe before any Gemini
-    # call is made.
-    MAX_VIDEO_UPLOAD_SIZE_MB: int = 19
-    MAX_VIDEO_DURATION_SECONDS: int = 60
+    GLOBAL_DAILY_AI_LIMIT: int = 0
 
     # Rate limiting
     RATE_LIMIT_PER_MINUTE: int = 60
@@ -105,8 +97,21 @@ class Settings(BaseSettings):
     # client-controlled and can be spoofed.
     TRUSTED_PROXY_HOPS: int = 0
 
-    # CORS
-    CORS_ORIGINS: list[str] = ["*"]
+    # CORS: set CORS_ORIGINS to the exact frontend origin(s), e.g.
+    # https://transly.example.com. Accepts a comma-separated list or a JSON
+    # array. The default only allows the local dev frontend; a wildcard is
+    # intentionally not the default.
+    CORS_ORIGINS: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, v):
+        if isinstance(v, str):
+            v = v.strip()
+            if v.startswith("["):
+                return json.loads(v)
+            return [o.strip().rstrip("/") for o in v.split(",") if o.strip()]
+        return v
 
 
 @lru_cache

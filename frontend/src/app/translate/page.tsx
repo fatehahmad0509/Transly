@@ -7,7 +7,7 @@ import UploadCard from "@/components/UploadCard";
 import TranslationTicket from "@/components/TranslationTicket";
 import { useAuth } from "@/lib/auth-context";
 import * as api from "@/lib/api";
-import { friendlyError, friendlyGeminiError } from "@/lib/friendly-error";
+import { friendlyError, friendlyAIError } from "@/lib/friendly-error";
 import type { TranslationResult } from "@/lib/types";
 
 function TranslatePageContent() {
@@ -33,9 +33,9 @@ function TranslatePageContent() {
         setResult(translated);
       } else {
         // The request reached the backend successfully, but the translation
-        // itself failed at the Gemini level (e.g. no readable text in the image) -
+        // itself failed at the model level (e.g. no readable text in the image) -
         // show the reason.
-        setError(friendlyGeminiError(translated.error));
+        setError(friendlyAIError(translated.error));
       }
     } catch (err) {
       setError(friendlyError(err));

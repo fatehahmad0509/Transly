@@ -28,10 +28,10 @@ services:
         value: "30"
       - key: REFRESH_TOKEN_EXPIRE_DAYS
         value: "30"
-      - key: GEMINI_API_KEY
+      - key: GROQ_API_KEY
         sync: false
-      - key: GEMINI_MODEL
-        value: gemini-3.1-flash-lite
+      - key: GROQ_MODEL
+        value: qwen/qwen3.6-27b
       - key: MAX_UPLOAD_SIZE_MB
         value: "10"
       - key: MAX_IMAGE_DIMENSION
@@ -43,8 +43,10 @@ services:
       # can exhaust the per-IP auth rate limit for everybody.
       - key: TRUSTED_PROXY_HOPS
         value: "1"
+      # Set in the Render dashboard to the deployed frontend origin,
+      # e.g. https://transly.example.com (comma-separate for several).
       - key: CORS_ORIGINS
-        value: '["*"]'
+        sync: false
 
   - type: keyvalue
     name: transly-cache

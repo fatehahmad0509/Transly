@@ -13,7 +13,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.constants.plans import DAILY_USAGE_RETENTION_DAYS
 from app.models.daily_usage import DailyUsage
-from app.models.translation import MediaTypeEnum
 
 
 class UsageRepository:
@@ -32,30 +31,20 @@ class UsageRepository:
         return result.scalar_one_or_none()
 
     async def create_usage(self, user_id: uuid.UUID, today: date) -> DailyUsage:
-        usage = DailyUsage(user_id=user_id, date=today, usage_count=0, video_usage_count=0)
+        usage = DailyUsage(user_id=user_id, date=today, usage_count=0)
         self._session.add(usage)
         await self._session.flush()
         await self._session.refresh(usage)
         return usage
 
-    async def increment_usage(
-        self, usage: DailyUsage, media_type: MediaTypeEnum = MediaTypeEnum.IMAGE
-    ) -> DailyUsage:
-        if media_type == MediaTypeEnum.VIDEO:
-            usage.video_usage_count += 1
-        else:
-            usage.usage_count += 1
+    async def increment_usage(self, usage: DailyUsage) -> DailyUsage:
+        usage.usage_count += 1
         await self._session.flush()
         await self._session.refresh(usage)
         return usage
 
-    async def decrement_usage(
-        self, usage: DailyUsage, media_type: MediaTypeEnum = MediaTypeEnum.IMAGE
-    ) -> None:
-        if media_type == MediaTypeEnum.VIDEO:
-            usage.video_usage_count = max(usage.video_usage_count - 1, 0)
-        else:
-            usage.usage_count = max(usage.usage_count - 1, 0)
+    async def decrement_usage(self, usage: DailyUsage) -> None:
+        usage.usage_count = max(usage.usage_count - 1, 0)
         await self._session.flush()
 
     async def commit(self) -> None:
