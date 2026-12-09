@@ -12,7 +12,7 @@ import {
 } from "react";
 import * as api from "./api";
 import { ApiError } from "./api";
-import type { UserProfile } from "./types";
+import type { TokenPair, UserProfile } from "./types";
 
 const ACCESS_TOKEN_KEY = "transly_access_token";
 const REFRESH_TOKEN_KEY = "transly_refresh_token";
@@ -58,6 +58,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // call using the old, now-rotated-out refresh token.
   const accessTokenRef = useRef<string | null>(null);
   const refreshTokenRef = useRef<string | null>(null);
+
+  // Single-flight refresh: concurrent 401s must share one refresh call, since
+  // the server rotates (consumes) the refresh token on every use.
+  const refreshInFlight = useRef<Promise<TokenPair> | null>(null);
 
   const setAccessToken = useCallback((token: string | null) => {
     accessTokenRef.current = token;
@@ -138,8 +142,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // handler - e.g. refreshProfile() right after translateImage() -
         // it picks up the tokens this call just persisted, instead of the
         // stale ones captured when this render started.
-        const tokens = await api.refreshTokens(currentRefreshToken);
-        persistTokens(tokens.access_token, tokens.refresh_token);
+        if (!refreshInFlight.current) {
+          refreshInFlight.current = api
+            .refreshTokens(currentRefreshToken)
+            .then((tokens) => {
+              persistTokens(tokens.access_token, tokens.refresh_token);
+              return tokens;
+            })
+            .finally(() => {
+              refreshInFlight.current = null;
+            });
+        }
+        const tokens = await refreshInFlight.current;
         return await fn(tokens.access_token);
       }
     },

@@ -58,3 +58,15 @@
 - Change: `validate_username` now re-checks the length after `.lower()` (e.g. 50 x "İ" lowercases to 100 code points) and returns a 422 instead of hitting a DB DataError.
 - Tests: tests/test_audit_round7.py (1 failed before fix) + full suite
 - Result: PASSED (36 passed)
+
+## 2026-12-09 — Autonomous code audit (round 8)
+
+### SEC-003 (LOW) — No Content-Security-Policy while tokens live in localStorage
+- Files: frontend/next.config.mjs
+- Change: added a CSP header (self-only scripts/connect + the configured API origin, blob: for camera/preview, frame-ancestors none, object-src none).
+- Tests: `tsc --noEmit` PASSED; `next build` PASSED. Browser runtime check of camera/upload flow NOT RUN.
+
+### BUG-006 (LOW) — Concurrent 401s each redeemed the same single-use refresh token
+- Files: frontend/src/lib/auth-context.tsx
+- Change: withAuth now shares one in-flight refresh promise between concurrent callers.
+- Tests: `tsc --noEmit` PASSED; `next build` PASSED. No frontend test suite exists; backend suite unaffected (36 passed).
