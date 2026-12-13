@@ -2,7 +2,9 @@
 
 Transly lets users snap a photo or pick an image from their gallery
 and get every piece of text inside it detected and translated, powered by
-a Groq-hosted vision model. This repository contains the backend API only.
+a Groq-hosted vision model. This folder contains the backend API; the
+Next.js web client lives in [`../frontend`](../frontend), and deployment is
+covered in the [root README](../README.md#deployment-render).
 
 ## Table of Contents
 
@@ -13,6 +15,7 @@ a Groq-hosted vision model. This repository contains the backend API only.
 - [Installation](#installation)
 - [Environment Variables](#environment-variables)
 - [Running with Docker](#running-with-docker)
+- [Deploying](#deploying)
 - [Database Setup](#database-setup)
 - [Database Index Strategy](#database-index-strategy)
 - [Authentication Flow](#authentication-flow)
@@ -131,22 +134,45 @@ Redis - JWT (PyJWT) - Pydantic v2 - Pillow - Groq API - Docker.
 ## Installation
 
 ```bash
-git clone <this-repo>
-cd transly
+git clone https://github.com/fatehahmad0509/Transly.git
+cd Transly/backend
 cp .env.example .env
-# edit .env: at minimum set JWT_SECRET and GROQ_API_KEY
 ```
+
+Edit `.env` and replace every `CHANGE_ME`:
+
+- `JWT_SECRET` — **at least 32 characters**, otherwise the app refuses to
+  start (`python -c "import secrets; print(secrets.token_urlsafe(48))"`).
+- `GROQ_API_KEY` — your Groq API key.
+- `POSTGRES_PASSWORD` **and** the password inside `DATABASE_URL` — same
+  value. Docker Compose refuses to start without `POSTGRES_PASSWORD`.
 
 ### Run locally (without Docker)
 
+`.env.example` uses the Docker Compose hostnames (`postgres`, `redis`).
+For a local run, switch them to `localhost`:
+
+```
+DATABASE_URL=postgresql://transly:<password>@localhost:5432/transly
+REDIS_URL=redis://localhost:6379/0
+```
+
+Then:
+
 ```bash
 python3.13 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# Make sure PostgreSQL and Redis are running and DATABASE_URL / REDIS_URL
-# in .env point to them, then:
+# Make sure PostgreSQL and Redis are running, then:
 uvicorn app.main:app --reload
+```
+
+### Tests
+
+```bash
+pip install -r requirements-dev.txt   # pytest, pytest-asyncio, fakeredis
+pytest
 ```
 
 The API will be available at `http://localhost:8000`, with interactive docs
@@ -189,6 +215,14 @@ This starts three services:
 - `backend` - the FastAPI app on port `8000`
 - `postgres` - PostgreSQL 16 on port `5432`
 - `redis` - Redis 7 on port `6379`
+
+## Deploying
+
+The Render Blueprint lives at the repo root ([`../render.yaml`](../render.yaml))
+and deploys this backend together with the frontend and Redis. On Render set
+`TRUSTED_PROXY_HOPS=1` and `CORS_ORIGINS` to the exact frontend origin (no
+trailing slash). Step-by-step instructions are in the
+[root README](../README.md#deployment-render).
 
 ## Database Setup
 

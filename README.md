@@ -36,13 +36,30 @@ Docker
 
 ## Getting Started
 
+Requirements: Python 3.13 (or Docker) for the backend, Node.js 20.9+ for
+the frontend.
+
+```bash
+git clone https://github.com/fatehahmad0509/Transly.git
+cd Transly
+```
+
 ### 1. Backend
 
 ```bash
 cd backend
 cp .env.example .env
-# edit .env: at minimum set JWT_SECRET and GROQ_API_KEY
 ```
+
+Edit `.env` and replace every `CHANGE_ME`:
+
+- `JWT_SECRET` — **at least 32 characters**, otherwise the app refuses to
+  start. Generate one with
+  `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+- `GROQ_API_KEY` — your Groq API key.
+- `POSTGRES_PASSWORD` **and** the password inside `DATABASE_URL` — they must
+  be the same value. Docker Compose refuses to start without
+  `POSTGRES_PASSWORD`.
 
 Run with Docker (starts the API, PostgreSQL, and Redis together):
 
@@ -50,15 +67,22 @@ Run with Docker (starts the API, PostgreSQL, and Redis together):
 docker compose up --build
 ```
 
-Or run locally without Docker:
+Or run locally without Docker. First change the hosts in `.env` from the
+Compose service names to `localhost`:
+
+```
+DATABASE_URL=postgresql://transly:<password>@localhost:5432/transly
+REDIS_URL=redis://localhost:6379/0
+```
+
+Then:
 
 ```bash
 python3.13 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# make sure PostgreSQL and Redis are running and DATABASE_URL / REDIS_URL
-# in .env point to them, then:
+# make sure PostgreSQL and Redis are running, then:
 uvicorn app.main:app --reload
 ```
 
@@ -93,6 +117,51 @@ Open `http://localhost:3000`.
 
 See [`frontend/README.md`](frontend/README.md) for how the frontend is
 wired to the backend and a page-by-page breakdown.
+
+### 3. Tests
+
+```bash
+cd backend
+pip install -r requirements-dev.txt   # pytest is not in requirements.txt
+pytest
+```
+
+## Deployment (Render)
+
+The repo ships a [Render Blueprint](render.yaml) that creates the backend,
+the frontend and a Redis (Key Value) instance in one go. PostgreSQL is not
+part of it — use any Postgres (Neon, Render Postgres, …) and paste its URL
+into `DATABASE_URL`; `postgres://` URLs with `sslmode` are normalized
+automatically.
+
+1. Render → **New → Blueprint** → select this repo.
+2. Fill in the prompted values: `DATABASE_URL` and `GROQ_API_KEY` for the
+   backend. The two cross-service URLs can only be known after the first
+   deploy, so set them next.
+3. Set the backend's `CORS_ORIGINS` to the frontend URL, e.g.
+   `https://transly-web.onrender.com` — exact origin, no trailing slash,
+   comma-separate several.
+4. Set the frontend's `NEXT_PUBLIC_API_URL` to the backend URL, e.g.
+   `https://transly-backend.onrender.com`, and **redeploy the frontend**.
+
+Setting the services up by hand instead? The details that matter:
+
+| | Backend | Frontend |
+|---|---|---|
+| Service type | Web Service, Docker | **Web Service, Node** — not a Static Site |
+| Root directory | `backend` | `frontend` |
+| Build / start | from the Dockerfile | `npm ci && npm run build` / `npm start` |
+| Required env | `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `GROQ_API_KEY`, `CORS_ORIGINS`, `TRUSTED_PROXY_HOPS=1` (the `POSTGRES_*` values are only for Docker Compose) | `NEXT_PUBLIC_API_URL`, `NODE_VERSION=22` |
+
+Why the frontend can't be a Static Site: it is not a static export, and its
+security headers (CSP, HSTS, frame protection) are set in
+`next.config.mjs`, which only a running Next.js server applies.
+`NEXT_PUBLIC_API_URL` is baked into the bundle **and** into the CSP's
+`connect-src` at build time — if it is missing or changed without a
+redeploy, the browser blocks every API call.
+
+On the free plan both services sleep when idle; the first request after a
+pause can take 30–60 seconds.
 
 ## API Reference
 
@@ -137,8 +206,8 @@ system or self-service upgrade flow.
 
 - **Default model is unverified.** `GROQ_MODEL` defaults to `qwen/qwen3.6-27b`; check it is currently available as a vision-capable model on your Groq account.
 - **Free-tier model limits.** The default Groq model (`GROQ_MODEL`) runs under Groq's rate limits; set `GROQ_MODEL` to any other vision-capable Groq model if it is retired or throttled.
-- **No CI pipeline** — the backend has a pytest suite (`cd backend && pytest`),
-  but it is not run automatically yet. The frontend has no automated tests.
+- **No CI pipeline** — the backend has a pytest suite (see
+  [Tests](#3-tests)), but it is not run automatically yet. The frontend has no automated tests.
 - **No Alembic / migration tool** — schema changes are applied by hand
   (see `backend/migrations/`) rather than through a migration framework.
 

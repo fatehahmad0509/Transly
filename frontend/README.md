@@ -6,7 +6,10 @@ the daily quota badge.
 
 ## Setup
 
+Requires Node.js 20.9+ (Next.js 16). From the repo root:
+
 ```bash
+cd frontend
 npm install
 cp .env.local.example .env.local
 ```
@@ -60,9 +63,35 @@ prompt. This UI uses a dropdown (`TARGET_LANGUAGES` in `src/lib/types.ts`) so
 every request sends one exact, known-good string. When you add a language, add
 it to **both** `TARGET_LANGUAGES` and the backend list.
 
+## Deploying
+
+Deploy this as a **Node web service** (`next start`), not as a static site.
+The app is not a static export, and its security headers (CSP, HSTS, frame
+protection) are set in `next.config.mjs`, which only a running Next.js
+server applies. On a static host the pages 404 or the headers are silently
+dropped.
+
+On Render (the root [`render.yaml`](../render.yaml) Blueprint sets this up):
+
+| Setting        | Value                                    |
+| -------------- | ---------------------------------------- |
+| Service type   | Web Service, runtime Node                |
+| Root directory | `frontend`                               |
+| Build command  | `npm ci && npm run build`                |
+| Start command  | `npm start`                              |
+| Env vars       | `NEXT_PUBLIC_API_URL`, `NODE_VERSION=22` |
+
+Vercel also works out of the box: set the project's root directory to
+`frontend` and add `NEXT_PUBLIC_API_URL`.
+
 ## Notes for production
 
+- `NEXT_PUBLIC_API_URL` is inlined at **build** time, into the JS bundle and
+  into the CSP's `connect-src`. Set it before the first build, and redeploy
+  after changing it. A missing value makes the browser block every API call.
 - Set the backend's `CORS_ORIGINS` env var to your deployed frontend origin
-  (the default only allows `http://localhost:3000`; wildcards are not used).
+  (exact origin, no trailing slash). The default only allows
+  `http://localhost:3000`, and wildcards are not used. Preview deployments
+  with their own URLs need to be added as well.
 - Access tokens live 30 minutes; the app refreshes them automatically, but a
   fully expired refresh token logs the user out and redirects to `/login`.

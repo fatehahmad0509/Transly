@@ -1,7 +1,17 @@
+# Render Blueprint for the whole monorepo (backend API + Next.js frontend + Redis).
+# Render > New > Blueprint > pick this repo. PostgreSQL is NOT created here:
+# point DATABASE_URL at any Postgres (Neon, Render Postgres, ...).
+#
+# After the first deploy, fill in the two cross-service URLs (sync: false
+# values) in the dashboard, then redeploy the frontend:
+#   transly-backend  CORS_ORIGINS        = https://<transly-web URL>
+#   transly-web      NEXT_PUBLIC_API_URL = https://<transly-backend URL>
 services:
   - type: web
     name: transly-backend
     runtime: docker
+    rootDir: backend
+    # Both paths are relative to rootDir.
     dockerfilePath: ./Dockerfile
     dockerContext: .
     plan: free
@@ -43,9 +53,28 @@ services:
       # can exhaust the per-IP auth rate limit for everybody.
       - key: TRUSTED_PROXY_HOPS
         value: "1"
-      # Set in the Render dashboard to the deployed frontend origin,
-      # e.g. https://transly.example.com (comma-separate for several).
+      # The deployed frontend origin, e.g. https://transly-web.onrender.com
+      # (no trailing slash; comma-separate for several).
       - key: CORS_ORIGINS
+        sync: false
+
+  # Must be a Node web service, NOT a static site: the app is not a static
+  # export, and its security headers (CSP, HSTS, ...) come from
+  # next.config.mjs, which only a running Next.js server applies.
+  - type: web
+    name: transly-web
+    runtime: node
+    rootDir: frontend
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    envVars:
+      # Next.js 16 needs Node >= 20.9.
+      - key: NODE_VERSION
+        value: "22"
+      # Inlined into the bundle AND the CSP at build time: changing it
+      # needs a redeploy. e.g. https://transly-backend.onrender.com
+      - key: NEXT_PUBLIC_API_URL
         sync: false
 
   - type: keyvalue

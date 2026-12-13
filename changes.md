@@ -103,3 +103,11 @@
 - Files: README.md, backend/README.md, backend/app/main.py, backend/app/models/translation.py, backend/app/schemas/common.py, backend/app/exceptions/*.py, backend/docker-compose.yml, backend/tests/test_audit_fixes.py, frontend/src/lib/types.ts, frontend/package.json, frontend/next.config.mjs
 - Change: corrected the target-language comment in types.ts (backend uses an allow-list), stale video docstring, middleware-order comment, README typos/refresh description/quota snapshot/UTC day/index strategy; documented the default-model caveat; removed unused imports, the broken `lint` script (no ESLint configured) and the obsolete compose `version` key; moved the NextConfig type annotation onto `nextConfig`; replaced the deprecated HTTP_422 constant.
 - Tests: backend suite 42 passed.
+
+## 2026-12-13 — Deployment docs and Render Blueprint
+
+### DOC-001 — Setup and deploy instructions were incomplete or wrong
+- Files: README.md, backend/README.md, frontend/README.md, render.yaml (moved from backend/render.yaml)
+- Change: added a Render deployment guide (frontend must be a Node web service, not a static site; NEXT_PUBLIC_API_URL is baked in at build time; CORS_ORIGINS); listed every required `.env` value (POSTGRES_PASSWORD, 32+ char JWT_SECRET); localhost hosts for runs without Docker; Windows venv activation; requirements-dev.txt for pytest; Node 20.9+ requirement; fixed backend README's clone path.
+- Blueprint: moved to the repo root, added `rootDir: backend` (Dockerfile was resolved against the repo root and not found) and a `transly-web` Node service for the frontend.
+- Tests: render.yaml parsed with PyYAML; frontend `next build` passed with NEXT_PUBLIC_API_URL set. Blueprint not applied on Render.
