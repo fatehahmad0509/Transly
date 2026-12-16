@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T13:40:00Z",
+  "title": "Design System: Transly",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Fibre Paper", "canonical": "oklch(96.3% 0.004 106.5)", "tonalRamp": ["#0B0B09", "#252523", "#424240", "#61615F", "#828280", "#A5A5A3", "#C9C9C7", "#EFEFEC"] },
+      "paper-bright": { "role": "neutral", "displayName": "Bright Paper", "canonical": "oklch(98.8% 0.003 106.4)", "tonalRamp": ["#0B0B0A", "#252524", "#424241", "#616160", "#828281", "#A5A5A3", "#C9C9C8", "#EEEEED"] },
+      "rebate": { "role": "neutral", "displayName": "Film-Rebate Black", "canonical": "oklch(20.6% 0.006 285.9)", "tonalRamp": ["#0B0B0E", "#252528", "#424245", "#616165", "#828286", "#A4A4A9", "#C9C9CD", "#EEEEF3"] },
+      "rebate-raised": { "role": "neutral", "displayName": "Rebate Raised", "canonical": "oklch(27.0% 0.007 285.9)", "tonalRamp": ["#0B0B0E", "#252529", "#414146", "#616165", "#828287", "#A4A4AA", "#C8C8CE", "#EEEEF4"] },
+      "rebate-line": { "role": "neutral", "displayName": "Rebate Rule", "canonical": "oklch(35.0% 0.009 285.9)", "tonalRamp": ["#0B0B0F", "#252429", "#414147", "#616166", "#828288", "#A4A4AB", "#C8C8CF", "#EEEEF5"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "oklch(20.6% 0.006 285.9)", "tonalRamp": ["#0B0B0E", "#252528", "#424245", "#616165", "#828286", "#A4A4A9", "#C9C9CD", "#EEEEF3"] },
+      "ink-2": { "role": "neutral", "displayName": "Ink 2", "canonical": "oklch(38.8% 0.010 106.9)", "tonalRamp": ["#0C0B07", "#252520", "#42423D", "#62625B", "#83837C", "#A5A59F", "#CACAC3", "#EFEFE8"] },
+      "ink-3": { "role": "neutral", "displayName": "Ink 3", "canonical": "oklch(50.8% 0.011 106.8)", "tonalRamp": ["#0C0B07", "#262520", "#42423C", "#62625B", "#83837C", "#A6A69E", "#CACAC2", "#EFEFE7"] },
+      "on-rebate": { "role": "neutral", "displayName": "On Rebate", "canonical": "oklch(96.3% 0.004 106.5)", "tonalRamp": ["#0B0B09", "#252523", "#424240", "#61615F", "#828280", "#A5A5A3", "#C9C9C7", "#EFEFEC"] },
+      "on-rebate-muted": { "role": "neutral", "displayName": "On Rebate Muted", "canonical": "oklch(73.0% 0.009 106.6)", "tonalRamp": ["#0B0B08", "#252521", "#42423D", "#62625C", "#83837D", "#A5A5A0", "#CACAC4", "#EFEFE9"] },
+      "line": { "role": "neutral", "displayName": "Hairline", "canonical": "oklch(86.8% 0.008 106.6)", "tonalRamp": ["#0B0B08", "#252521", "#42423E", "#62625D", "#83837D", "#A5A5A0", "#C9C9C4", "#EFEFE9"] },
+      "line-strong": { "role": "neutral", "displayName": "Strong Rule", "canonical": "oklch(20.6% 0.006 285.9)", "tonalRamp": ["#0B0B0E", "#252528", "#424245", "#616165", "#828286", "#A4A4A9", "#C9C9CD", "#EEEEF3"] },
+      "edge": { "role": "secondary", "displayName": "Edge-Print Orange", "canonical": "oklch(71.5% 0.149 60.7)", "tonalRamp": ["#160700", "#3B1C00", "#653300", "#924D00", "#C06900", "#DB9253", "#F5BC8D", "#FFE6C6"] },
+      "marker": { "role": "primary", "displayName": "China-Marker Red", "canonical": "oklch(56.2% 0.206 25.2)", "tonalRamp": ["#1C0202", "#480B0C", "#78191B", "#AD282B", "#E33B3E", "#FB766F", "#FFA8A0", "#FFD9D2"] },
+      "marker-deep": { "role": "primary", "displayName": "Marker Deep", "canonical": "oklch(49.1% 0.180 25.1)", "tonalRamp": ["#1A0303", "#441110", "#732221", "#A53533", "#D84B49", "#F27E77", "#FFADA5", "#FFDCD6"] },
+      "safelight": { "role": "tertiary", "displayName": "Safelight Amber-Brown", "canonical": "oklch(45.5% 0.119 47.4)", "tonalRamp": ["#150702", "#391C0D", "#62341C", "#8E4E2D", "#BB6A40", "#D79371", "#F2BBA1", "#FFE5D3"] },
+      "safelight-soft": { "role": "tertiary", "displayName": "Safelight Wash", "canonical": "oklch(93.5% 0.028 70.9)", "tonalRamp": ["#0D0B08", "#29241F", "#484138", "#6A5F54", "#8D8071", "#AEA397", "#D0C8BE", "#F4EDE7"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Sign-in panel statement only, max 18ch." },
+      "headline": { "displayName": "Headline", "purpose": "Page titles; 32px on phones, 40px from 640px." },
+      "frame-numeral": { "displayName": "Frame Numeral", "purpose": "Two-digit frame numbers, condensed and tabular; 28px on phones." },
+      "translation": { "displayName": "Translation", "purpose": "Translated text of a frame, the largest reading text; 21px on phones." },
+      "title": { "displayName": "Title", "purpose": "Empty-state headings." },
+      "body": { "displayName": "Body", "purpose": "Explanatory copy, max 46ch; field text." },
+      "body-small": { "displayName": "Body Small", "purpose": "Originals in ink-2, status lines, nav tabs, secondary buttons." },
+      "label": { "displayName": "Label", "purpose": "Form labels and the Translate into label, in ink-2." },
+      "meta": { "displayName": "Meta", "purpose": "Condensed uppercase language codes, counters, page numbers." },
+      "edge-print": { "displayName": "Edge Print", "purpose": "Text printed on the proof frame's rebate, edge orange on black only." },
+      "wordmark": { "displayName": "Wordmark", "purpose": "TRANSLY in the band and the auth panel." }
+    },
+    "shadows": [
+      { "name": "tab-active-rule", "value": "inset 0 -3px 0 #D3262E", "purpose": "Active nav tab underline in marker red. The only box-shadow in the system; it is a rule, not elevation." }
+    ],
+    "motion": [
+      { "name": "develop", "value": "700ms cubic-bezier(0.16, 1, 0.3, 1) both; opacity 0.25 + blur(3px) to opacity 1 + blur(0); 80ms stagger per frame", "purpose": "Frames developing in when results land or a history roll expands." },
+      { "name": "draw", "value": "420ms cubic-bezier(0.22, 1, 0.36, 1) both; stroke-dashoffset 1 to 0 on pathLength=1", "purpose": "The marker loop drawing itself around the current frame numeral." },
+      { "name": "recede", "value": "opacity 300ms (Tailwind default ease) to 0.5", "purpose": "Non-current frames fading back while one is pointed at or focused." },
+      { "name": "photo-soften", "value": "filter, opacity 500ms; opacity 0.6 + blur(1.5px)", "purpose": "The photo softening in its proof frame while it is being read." },
+      { "name": "disclosure", "value": "transform 300ms; rotate(180deg)", "purpose": "History row chevron when expanded." },
+      { "name": "state-color", "value": "color/background 150ms (Tailwind transition-colors default)", "purpose": "Button, tab and row hover changes." },
+      { "name": "spinner", "value": "rotate 900ms linear infinite", "purpose": "Inline working indicator." },
+      { "name": "reduced-motion", "value": "animation and transition durations 0.01ms, one iteration", "purpose": "Global prefers-reduced-motion collapse." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one marker-red action per surface (Translate, Log in, Capture).",
+      "html": "<button class=\"ds-btn-primary\">Translate</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 28px; background: #D3262E; color: #FFFFFF; font-family: Archivo, system-ui, sans-serif; font-size: 16px; font-weight: 700; border: none; border-radius: 0; cursor: pointer; transition: background-color 150ms; } .ds-btn-primary:hover { background: #B01E25; } .ds-btn-primary:focus-visible { outline: 2px solid #17171A; outline-offset: 3px; } .ds-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined ink control that inverts on hover (Take a photo, Delete all).",
+      "html": "<button class=\"ds-btn-secondary\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h3l1.6-2.4h6.8L17 8h3v11H4z\"/><circle cx=\"12\" cy=\"13.2\" r=\"3.4\"/></svg>Take a photo</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 16px; background: transparent; color: #17171A; font-family: Archivo, system-ui, sans-serif; font-size: 15px; font-weight: 500; border: 1.5px solid #17171A; border-radius: 0; cursor: pointer; transition: background-color 150ms, color 150ms; } .ds-btn-secondary:hover { background: #17171A; color: #F3F3F0; } .ds-btn-secondary:focus-visible { outline: 2px solid #17171A; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Square bright-paper field with a 1.5px ink stroke and a label above.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Email</span><input class=\"ds-field-input\" type=\"email\" placeholder=\"you@example.com\"></label>",
+      "css": ".ds-field { display: block; max-width: 400px; font-family: Archivo, system-ui, sans-serif; } .ds-field-label { display: block; margin-bottom: 6px; font-size: 14px; color: #45453F; } .ds-field-input { width: 100%; height: 48px; padding: 0 14px; background: #FBFBF9; color: #17171A; font: inherit; font-size: 16px; border: 1.5px solid #17171A; border-radius: 0; caret-color: #D3262E; outline: none; } .ds-field-input:focus-visible { outline: 2px solid #17171A; outline-offset: 2px; }"
+    },
+    {
+      "name": "Rebate Band",
+      "kind": "nav",
+      "refersTo": "nav-band",
+      "description": "Sticky film-rebate black band: wordmark, tabs with a marker-red active rule, exposure counter, Log out.",
+      "html": "<header class=\"ds-band\"><span class=\"ds-wordmark\">Transly</span><nav class=\"ds-tabs\"><a class=\"ds-tab ds-tab-active\" href=\"#\" aria-current=\"page\">Translate</a><a class=\"ds-tab\" href=\"#\">History</a></nav><span class=\"ds-counter\">14 / 20 frames left today<span class=\"ds-ticks\"><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i></i><i></i></span></span><button class=\"ds-band-text\">Log out</button></header>",
+      "css": ".ds-band { display: flex; align-items: center; gap: 40px; height: 64px; padding: 0 32px; background: #17171A; color: #F3F3F0; font-family: Archivo, system-ui, sans-serif; } .ds-wordmark { font-size: 22px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1; font-variation-settings: 'wdth' 68; } .ds-tabs { display: flex; align-self: stretch; } .ds-tab { display: flex; align-items: center; padding: 0 14px; font-size: 15px; color: #A8A8A2; text-decoration: none; transition: color 150ms; } .ds-tab:hover { color: #F3F3F0; } .ds-tab-active { color: #F3F3F0; box-shadow: inset 0 -3px 0 #D3262E; } .ds-tab:focus-visible, .ds-band-text:focus-visible { outline: 2px solid #F3F3F0; outline-offset: 3px; } .ds-counter { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: #E58A2E; font-variant-numeric: tabular-nums; font-variation-settings: 'wdth' 68; } .ds-ticks { display: flex; gap: 3px; } .ds-ticks i { display: block; width: 4px; height: 14px; background: #3A3A3F; } .ds-ticks i.on { background: #E58A2E; } .ds-band-text { background: none; border: none; font: inherit; font-size: 15px; color: #A8A8A2; cursor: pointer; transition: color 150ms; } .ds-band-text:hover { color: #F3F3F0; }"
+    },
+    {
+      "name": "Proof Frame",
+      "kind": "custom",
+      "refersTo": "proof-frame",
+      "description": "The photo held in film-rebate black with edge print above and below; empty state shown.",
+      "html": "<div class=\"ds-proof\"><div class=\"ds-edge\"><span>Transly</span><span>→ EN</span></div><button class=\"ds-proof-well\"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" fill=\"none\" stroke=\"#A8A8A2\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 15V4M7.5 8.5 12 4l4.5 4.5\"/><path d=\"M4 14v6h16v-6\"/></svg><span class=\"ds-proof-title\">Drop a photo here</span><span class=\"ds-proof-hint\">or click to choose one · JPEG, PNG or WebP</span></button><div class=\"ds-edge ds-edge-foot\"><span>No photo yet</span></div></div>",
+      "css": ".ds-proof { max-width: 460px; padding: 8px 16px 16px; background: #17171A; font-family: Archivo, system-ui, sans-serif; } .ds-edge { display: flex; justify-content: space-between; padding-bottom: 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; color: #E58A2E; font-variant-numeric: tabular-nums; font-variation-settings: 'wdth' 68; } .ds-edge-foot { padding: 10px 0 0; } .ds-proof-well { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; aspect-ratio: 4 / 3; padding: 0 24px; background: #26262A; color: #F3F3F0; border: none; border-radius: 0; cursor: pointer; text-align: center; font: inherit; transition: background-color 150ms; } .ds-proof-well:hover { background: #2D2D32; } .ds-proof-well:focus-visible { outline: 2px solid #F3F3F0; outline-offset: 3px; } .ds-proof-title { font-size: 19px; font-weight: 600; } .ds-proof-hint { font-size: 15px; color: #A8A8A2; }"
+    },
+    {
+      "name": "Frame Row with Marker Loop",
+      "kind": "custom",
+      "refersTo": "frame-row",
+      "description": "Numbered frame on the shared baseline grid; the current frame is circled by the two-pass marker loop, others recede.",
+      "html": "<ol class=\"ds-frames\"><li class=\"ds-frame\" tabindex=\"0\"><span class=\"ds-num-wrap\"><span class=\"ds-num\">01</span><svg class=\"ds-loop\" viewBox=\"0 0 80 56\" aria-hidden=\"true\"><path pathLength=\"1\" d=\"M10 31C7 15 29 5 52 8c19 2.6 24 17 17 28-7.5 11.6-34 15-50 9C7 41 4 30 12 20\" fill=\"none\" stroke=\"#D3262E\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><path pathLength=\"1\" d=\"M12 29C10 16 31 7.5 53 10.5c17 2.4 21.5 15.5 15 25.5-7 10.5-32 13.5-47 8C9.5 40 7 31 15 22.5 19 18 24 15.5 29 13.6\" fill=\"none\" stroke=\"#D3262E\" stroke-opacity=\"0.55\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></svg></span><p class=\"ds-orig\"><span class=\"ds-lang\">Portuguese</span>Não aceitamos cartões</p><p class=\"ds-trans\">We don’t accept cards</p></li><li class=\"ds-frame ds-recede\" tabindex=\"0\"><span class=\"ds-num-wrap\"><span class=\"ds-num\">02</span></span><p class=\"ds-orig\"><span class=\"ds-lang\">Japanese</span>出口</p><p class=\"ds-trans\">Exit</p></li></ol>",
+      "css": ".ds-frames { margin: 0; padding: 0; list-style: none; border-top: 1px solid #17171A; font-family: Archivo, system-ui, sans-serif; background: #F3F3F0; } .ds-frame { display: grid; grid-template-columns: 4rem minmax(0,1fr) minmax(0,1.3fr); align-items: baseline; column-gap: 24px; padding: 20px 0; border-bottom: 1px solid #D4D4CE; transition: opacity 300ms; outline-offset: -2px; } .ds-frame:focus-visible { outline: 2px solid #17171A; } .ds-recede { opacity: 0.5; } .ds-num-wrap { position: relative; text-align: center; } .ds-num { position: relative; z-index: 1; font-size: 32px; font-weight: 700; line-height: 1; letter-spacing: -0.025em; color: #17171A; font-variant-numeric: tabular-nums; font-variation-settings: 'wdth' 68; } .ds-loop { position: absolute; left: -10px; top: -18px; width: 76px; height: 60px; pointer-events: none; } .ds-loop path { stroke-dasharray: 1; stroke-dashoffset: 0; animation: ds-draw 420ms cubic-bezier(0.22,1,0.36,1) both; } @keyframes ds-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } } .ds-orig { margin: 0; font-size: 15px; line-height: 1.625; color: #45453F; } .ds-lang { margin-right: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #66665F; font-variation-settings: 'wdth' 68; } .ds-trans { margin: 0; font-size: 24px; font-weight: 500; line-height: 1.375; color: #17171A; }"
+    },
+    {
+      "name": "Safelight Notice",
+      "kind": "custom",
+      "refersTo": "notice",
+      "description": "Every error and warning; amber-brown so marker red stays reserved.",
+      "html": "<div class=\"ds-notice\" role=\"alert\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5 21.5 20h-19z\"/><path d=\"M12 10v4.5M12 17.4v.1\"/></svg><p>You've used up today's translation quota. You can try again tomorrow.</p></div>",
+      "css": ".ds-notice { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; background: #F6E7D6; color: #8A3D0A; border: 1px solid rgba(138,61,10,0.3); border-radius: 0; font-family: Archivo, system-ui, sans-serif; font-size: 15px; line-height: 1.375; } .ds-notice svg { flex-shrink: 0; margin-top: 1px; } .ds-notice p { margin: 0; }"
+    },
+    {
+      "name": "History Row",
+      "kind": "card",
+      "refersTo": "history-row-hover",
+      "description": "A past photo filed like a roll: date, first line, languages, frame count, disclosure chevron.",
+      "html": "<button class=\"ds-hist\" aria-expanded=\"false\"><span class=\"ds-hist-date\"><span class=\"d\">16 Dec</span><span class=\"t\">01:28 PM</span></span><span class=\"ds-hist-main\"><span class=\"first\">We don’t accept cards</span><span class=\"meta\">Portuguese → <b>English</b></span></span><span class=\"ds-hist-count\">5 frames<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"#17171A\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></span></button>",
+      "css": ".ds-hist { display: grid; grid-template-columns: 6rem minmax(0,1fr) auto; align-items: baseline; column-gap: 24px; width: 100%; padding: 20px 12px; background: transparent; border: none; border-bottom: 1px solid #D4D4CE; text-align: left; font-family: Archivo, system-ui, sans-serif; color: #17171A; cursor: pointer; transition: background-color 150ms; } .ds-hist:hover { background: #FBFBF9; } .ds-hist:focus-visible { outline: 2px solid #17171A; outline-offset: 3px; } .ds-hist-date { line-height: 1.25; font-variant-numeric: tabular-nums; font-variation-settings: 'wdth' 68; } .ds-hist-date .d { display: block; font-size: 20px; font-weight: 700; text-transform: uppercase; } .ds-hist-date .t { display: block; font-size: 13px; color: #66665F; } .ds-hist-main .first { display: block; font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-hist-main .meta { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #66665F; font-variation-settings: 'wdth' 68; } .ds-hist-main .meta b { font-weight: 600; color: #45453F; } .ds-hist-count { display: flex; align-items: center; gap: 8px; align-self: center; font-size: 14px; color: #66665F; font-variant-numeric: tabular-nums; } .ds-hist-count svg { transition: transform 300ms; } .ds-hist[aria-expanded=\"true\"] .ds-hist-count svg { transform: rotate(180deg); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Contact Sheet",
+    "overview": "Every photo is proofed the way a darkroom proofs a roll. The detected text comes back as numbered frames on neutral fibre paper; the frame being read is circled in china-marker red, and the rest recede. The shell is a strip of film-rebate black, and the only warm colour on that black is the orange of film edge print: counters, file names, frame metadata. Everything else is ink on paper, ruled with hairlines.\n\nThe system is light, flat and typographic. One face, Archivo, does all the work by moving along its width axis: condensed and heavy for frame numerals and edge print, normal width for reading. Density is calm: one 20px-padded row per frame, translations set large, originals set small beside their language code. The interface chrome stays black and narrow so the translation gets the attention.\n\nThis world replaced an earlier dark-navy shell with glow blobs and a Fraunces + Inter pairing; none of that survives, and none of it comes back.",
+    "keyCharacteristics": [
+      "Fibre-paper ground (never cream), film-rebate black band for the shell and the photo's proof frame.",
+      "Edge-print orange lives only on black. China-marker red is reserved ink.",
+      "One family, Archivo, with the `wdth` axis as the hierarchy device.",
+      "Square corners everywhere; 1px ruled dividers instead of cards.",
+      "Signature move: a two-pass hand-drawn marker loop that draws itself around the current frame numeral.",
+      "Motion is photographic: frames develop in from blur to sharp; unfocused frames fade back."
+    ],
+    "rules": [
+      { "name": "The Reserved Ink Rule", "body": "Marker red marks what is current or the one thing to press: one primary button per surface, the active tab, the circled frame, the caret. If a second red element appears on a screen, one of them is wrong.", "section": "colors" },
+      { "name": "The Edge-Print-On-Black Rule", "body": "Edge orange appears only on rebate black. On paper, metadata is set in the same condensed caps but in ink, ink-2 or ink-3.", "section": "colors" },
+      { "name": "The Safelight Rule", "body": "Errors, quota exhaustion and camera failures speak in safelight amber-brown on its wash, never in red.", "section": "colors" },
+      { "name": "The Width-Axis Rule", "body": "Hierarchy between voices is made with the width axis, not a second family. Condensed (`wdth` 68) is for numbers, codes and printed metadata; normal width is for anything a person reads as language. A `wdth` 82 step exists but is not yet used; reach for it before inventing a new face.", "section": "typography" },
+      { "name": "The Tabular Count Rule", "body": "Every number that counts (frame numerals, quota, totals, sizes, page numbers) uses tabular figures.", "section": "typography" },
+      { "name": "The Paper-And-Film Rule", "body": "Separate things with rules and material, not with lift. A new surface that needs to stand out goes black, or gets a 1px rule; it does not float.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** keep the page ground fibre paper (#F3F3F0) and put chrome, the photo and dialogs on film-rebate black (#17171A).",
+      "**Do** spend marker red (#D3262E) on exactly one primary action per surface, plus the active tab, the marker loop and the caret.",
+      "**Do** set counts, codes and printed metadata in Archivo condensed (`wdth` 68) caps with tabular figures; set language people read at normal width.",
+      "**Do** separate content with 1px rules (strong rule to head a list, hairline under each row) and keep every corner square.",
+      "**Do** route every error and warning through the safelight Notice.",
+      "**Do** keep each frame's numeral, original-with-language and translation on one shared grid, and let the translation be the largest text in the row.",
+      "**Do** honour reduced motion: develop, draw and recede collapse to near-instant."
+    ],
+    "donts": [
+      "**Don't** put edge orange on paper or use it as a general accent.",
+      "**Don't** use red for errors, badges, links, decoration or a second button.",
+      "**Don't** bring back the old shell: dark navy grounds, glow blobs or blurred colour fields, dot grids, glow shadows, or the Fraunces + Inter pairing.",
+      "**Don't** use rounded corners, drop shadows or floating cards; the only shadow is the active tab's inset underline.",
+      "**Don't** use blur as decoration or as a backdrop. Blur appears only as photographic focus: frames developing in, and the photo softening while it is read.",
+      "**Don't** use a cream or warm-tinted ground; the paper is cool-neutral.",
+      "**Don't** add a second type family; extend Archivo's width axis instead."
+    ]
+  }
+}

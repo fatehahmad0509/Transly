@@ -10,55 +10,55 @@ const NAV_ITEMS = [
   { href: "/history", label: "History" },
 ];
 
+export function Wordmark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`width-condensed text-[22px] font-extrabold uppercase leading-none tracking-[0.04em] ${className}`}>
+      Transly
+    </span>
+  );
+}
+
 export default function Navbar() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-paper-raised/60 backdrop-blur-lg">
-      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <span className="flex items-center gap-2 font-display text-lg font-medium tracking-tight">
-            <span className="inline-block h-2 w-2 rounded-full bg-accent shadow-glow-accent animate-beacon" />
-            Transly
-          </span>
-          <nav className="flex flex-wrap items-center gap-1">
-            {NAV_ITEMS.map((item) => {
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`relative rounded-full px-3 py-1.5 text-sm transition-colors duration-200 ${
-                    active
-                      ? "bg-accent-soft text-accent-ink"
-                      : "text-ink-muted hover:bg-paper hover:text-ink"
-                  }`}
-                >
-                  {item.label}
-                  {active && (
-                    <span className="absolute inset-x-3 -bottom-[5px] h-px bg-gradient-to-r from-transparent via-accent to-transparent" />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+    <header className="on-rebate sticky top-0 z-20 bg-rebate text-on-rebate">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 px-4 sm:h-16 sm:flex-nowrap sm:gap-10 sm:px-8">
+        <Wordmark className="flex h-14 items-center sm:h-auto" />
+        <nav
+          className="order-last -mx-1 flex h-11 w-full items-stretch border-t border-rebate-line sm:order-none sm:mx-0 sm:h-full sm:w-auto sm:border-0"
+          aria-label="Main"
+        >
+          {NAV_ITEMS.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center px-2.5 text-[15px] transition-colors sm:px-3.5 ${
+                  active
+                    ? "text-on-rebate shadow-[inset_0_-3px_0_#D3262E]"
+                    : "text-on-rebate-muted hover:text-on-rebate"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
 
-        <div className="flex items-center gap-3">
-          {user && (
-            <div className="flex flex-wrap items-center gap-2">
-              <QuotaBadge user={user} />
-            </div>
-          )}
+        <div className="ml-auto flex items-center gap-4 sm:gap-6">
+          {user && <QuotaBadge user={user} />}
           <button
             onClick={() => {
               if (!confirm("Are you sure you want to log out?")) return;
               logout();
               router.replace("/login");
             }}
-            className="text-sm text-ink-muted transition-colors hover:text-error"
+            className="text-[15px] text-on-rebate-muted transition-colors hover:text-on-rebate"
           >
             Log out
           </button>

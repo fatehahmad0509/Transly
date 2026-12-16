@@ -5,6 +5,7 @@ import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
 import Navbar from "@/components/Navbar";
 import HistoryItemCard from "@/components/HistoryItemCard";
+import { ArrowIcon, Notice, Spinner } from "@/components/ui";
 import { useAuth } from "@/lib/auth-context";
 import * as api from "@/lib/api";
 import { friendlyError } from "@/lib/friendly-error";
@@ -52,78 +53,86 @@ function HistoryPageContent() {
     }
   }
 
+  const total = data?.pagination.total_items ?? 0;
+
   return (
-    <main className="mx-auto max-w-4xl px-5 py-8">
-      <div className="flex animate-rise items-center justify-between">
+    <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-8 sm:pt-12">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line-strong pb-4">
         <div>
-          <h1 className="font-display text-2xl font-medium">History</h1>
-          <p className="mt-1 text-sm text-ink-muted">Translations you've made before.</p>
+          <h1 className="text-[32px] font-bold leading-none tracking-[-0.01em] sm:text-[40px]">History</h1>
+          <p className="mt-2 text-[15px] text-ink-2">
+            {data && total > 0 ? (
+              <>
+                <span className="num">{total}</span> {total === 1 ? "photo" : "photos"} translated
+              </>
+            ) : (
+              "Photos you’ve translated before."
+            )}
+          </p>
         </div>
         {data && data.items.length > 0 && (
           <button
             onClick={handleClearAll}
             disabled={clearing}
-            className="text-sm text-error transition-opacity hover:underline disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 border-[1.5px] border-line-strong px-3.5 text-[14px] font-medium transition-colors hover:bg-ink hover:text-paper disabled:opacity-50"
           >
+            {clearing && <Spinner className="h-3.5 w-3.5" />}
             {clearing ? "Deleting…" : "Delete all"}
           </button>
         )}
       </div>
 
-      {error && (
-        <p className="mt-6 animate-rise rounded-lg border border-error/25 bg-error-soft px-4 py-3 text-sm text-error">
-          {error}
-        </p>
-      )}
+      {error && <Notice className="mt-6">{error}</Notice>}
 
       {loading && (
-        <p className="mt-8 flex items-center gap-2 font-mono text-sm text-ink-muted">
-          <span className="h-3 w-3 animate-spin rounded-full border-2 border-line border-t-accent" />
+        <p className="mt-8 flex items-center gap-2.5 text-[15px] text-ink-3" role="status">
+          <Spinner />
           Loading…
         </p>
       )}
 
       {!loading && data && data.items.length === 0 && (
-        <div className="mt-10 animate-rise rounded-xl border border-dashed border-line p-8 text-center">
-          <p className="font-display text-lg">No translations yet</p>
-          <p className="mt-1 text-sm text-ink-muted">
-            Head to the{" "}
-            <Link href="/translate" className="text-accent hover:underline">
-              Translate
-            </Link>{" "}
-            tab to translate your first photo.
+        <div className="py-14">
+          <p className="text-[22px] font-semibold leading-tight">Nothing here yet</p>
+          <p className="mt-2 max-w-[46ch] text-[16px] leading-relaxed text-ink-2">
+            Every photo you translate is filed here with all of its frames.{" "}
+            <Link href="/translate" className="font-medium text-ink underline">
+              Translate your first photo
+            </Link>
           </p>
         </div>
       )}
 
       {!loading && data && data.items.length > 0 && (
         <>
-          <div className="mt-6 space-y-4">
+          <ul>
             {data.items.map((item) => (
               <HistoryItemCard key={item.id} item={item} />
             ))}
-          </div>
+          </ul>
 
           {data.pagination.total_pages > 1 && (
-            <div className="mt-6 flex items-center justify-center gap-4">
+            <nav className="mt-8 flex items-center justify-between gap-4" aria-label="Pagination">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="text-sm text-ink-muted hover:text-ink disabled:opacity-30"
+                className="inline-flex h-10 items-center gap-2 px-1 text-[15px] font-medium hover:underline disabled:pointer-events-none disabled:opacity-30"
               >
-                ← Previous
+                <ArrowIcon direction="left" className="h-4 w-4" />
+                Newer
               </button>
-              <span className="font-mono text-xs text-ink-muted">
-                {data.pagination.page} / {data.pagination.total_pages}
+              <span className="width-condensed num text-[14px] font-semibold uppercase tracking-[0.1em] text-ink-2">
+                Page {data.pagination.page} of {data.pagination.total_pages}
               </span>
               <button
                 onClick={() => setPage((p) => Math.min(data.pagination.total_pages, p + 1))}
                 disabled={page >= data.pagination.total_pages}
-                className="text-sm text-ink-muted hover:text-ink disabled:opacity-30"
+                className="inline-flex h-10 items-center gap-2 px-1 text-[15px] font-medium hover:underline disabled:pointer-events-none disabled:opacity-30"
               >
-                Next →
+                Older
+                <ArrowIcon className="h-4 w-4" />
               </button>
-            </div>
+            </nav>
           )}
         </>
       )}

@@ -1,68 +1,68 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { TranslationHistoryItem } from "@/lib/types";
-import TranslationTicket from "./TranslationTicket";
-import LanguagePill from "./LanguagePill";
+import FrameList from "./FrameList";
+import { ArrowIcon, ChevronIcon } from "./ui";
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString("en-US", {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+function formatDate(iso: string): { day: string; time: string } {
+  const d = new Date(iso);
+  return {
+    day: d.toLocaleDateString("en-US", { day: "2-digit", month: "short" }),
+    time: d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }),
+  };
 }
 
+const metaText = "width-condensed text-[13px] font-semibold uppercase tracking-[0.1em]";
+
+/** One past photo, filed like a roll: date, languages, first line; expands to its frames. */
 export default function HistoryItemCard({ item }: { item: TranslationHistoryItem }) {
   const [expanded, setExpanded] = useState(false);
-  const firstItem = item.response_json.translations[0];
+  const panelId = useId();
+  const translations = item.response_json.translations;
+  const first = translations[0];
+  const { day, time } = formatDate(item.created_at);
+  const count = translations.length;
 
   return (
-    <div className="ticket animate-rise p-5">
+    <li className="border-b border-line">
       <button
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full flex-col gap-2 text-left"
+        aria-expanded={expanded}
+        aria-controls={panelId}
+        className="grid w-full grid-cols-[4.5rem_minmax(0,1fr)_auto] items-baseline gap-x-4 py-5 text-left transition-colors hover:bg-paper-bright sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:gap-x-6 sm:px-3"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            <LanguagePill tone="source">{item.detected_languages.join(", ") || "?"}</LanguagePill>
-            <span className="shrink-0 text-ink-muted">→</span>
-            <LanguagePill tone="target">{item.target_language}</LanguagePill>
-          </div>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            className={`mt-1.5 h-4 w-4 shrink-0 text-ink-muted transition-transform duration-300 ${
-              expanded ? "rotate-180" : ""
-            }`}
-          >
-            <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
-        <div className="flex items-center justify-between gap-3">
-          {firstItem ? (
-            <span className="min-w-0 flex-1 truncate text-sm text-ink-muted">
-              {firstItem.original}
+        <span className="width-condensed num leading-tight">
+          <span className="block text-[20px] font-bold uppercase">{day}</span>
+          <span className="block text-[13px] text-ink-3">{time}</span>
+        </span>
+
+        <span className="min-w-0">
+          {first && (
+            <span dir="auto" className="block truncate text-[18px] font-medium text-ink">
+              {first.translated}
             </span>
-          ) : (
-            <span />
           )}
-          <span className="shrink-0 font-mono text-xs text-ink-muted">
-            {formatDate(item.created_at)}
+          <span className={`mt-1.5 flex flex-wrap items-center gap-x-2 ${metaText} text-ink-3`}>
+            {item.detected_languages.join(", ") || "Unknown"}
+            <ArrowIcon className="h-3.5 w-3.5" />
+            <span className="text-ink-2">{item.target_language}</span>
           </span>
-        </div>
+        </span>
+
+        <span className="flex items-center gap-2 self-center text-[14px] text-ink-3">
+          <span className="num hidden sm:inline">
+            {count} {count === 1 ? "frame" : "frames"}
+          </span>
+          <ChevronIcon className={`h-5 w-5 text-ink transition-transform duration-300 ${expanded ? "rotate-180" : ""}`} />
+        </span>
       </button>
 
       {expanded && (
-        <div className="mt-4 animate-rise space-y-4 border-t border-line pt-4">
-          {item.response_json.translations.map((t, i) => (
-            <TranslationTicket key={i} item={t} targetLanguage={item.target_language} />
-          ))}
+        <div id={panelId} className="pb-6 sm:pl-[7.5rem]">
+          <FrameList items={translations} targetLanguage={item.target_language} develop />
         </div>
       )}
-    </div>
+    </li>
   );
 }

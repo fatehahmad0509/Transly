@@ -1,31 +1,40 @@
 import type { UserProfile } from "@/lib/types";
 
+// Today's quota as a roll's exposure counter: one tick per frame, spent
+// frames go dark. Plans with large limits show the count alone.
+const MAX_TICKS = 30;
+
 export default function QuotaBadge({ user }: { user: UserProfile }) {
   const dailyLimit = user.daily_limit;
-  const usedToday = user.translations_used_today;
-  const remainingToday = user.translations_remaining_today;
 
   if (dailyLimit === null) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper-raised px-3 py-1 font-mono text-xs text-ink-muted">
-        <span className="h-1.5 w-1.5 animate-beacon rounded-full bg-success" />
-        unlimited
+      <span className="width-condensed text-[13px] font-semibold uppercase tracking-[0.12em] text-edge">
+        Unlimited frames
       </span>
     );
   }
 
-  const remaining = remainingToday ?? 0;
-  const isLow = remaining === 0;
-  const isTight = !isLow && remaining <= Math.max(1, Math.floor(dailyLimit / 3));
+  const remaining = Math.max(0, user.translations_remaining_today ?? 0);
+  const showTicks = dailyLimit <= MAX_TICKS;
 
-  const dotColor = isLow ? "bg-error" : isTight ? "bg-[#E0A72E]" : "bg-success";
   return (
     <span
-      title={`${usedToday}/${dailyLimit} translations used today`}
-      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper-raised px-3 py-1 font-mono text-xs text-ink"
+      className="flex items-center gap-3"
+      title={`${user.translations_used_today} of ${dailyLimit} translations used today`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${dotColor} ${!isLow ? "animate-beacon" : ""}`} />
-      {remaining}/{dailyLimit} left
+      <span className="width-condensed num text-[13px] font-semibold uppercase tracking-[0.12em] text-edge">
+        {remaining} / {dailyLimit}
+        <span className="hidden sm:inline"> frames left today</span>
+        <span className="sm:hidden"> left</span>
+      </span>
+      {showTicks && (
+        <span className="hidden items-center gap-[3px] md:flex" aria-hidden="true">
+          {Array.from({ length: dailyLimit }, (_, i) => (
+            <i key={i} className={`block h-3.5 w-1 ${i < remaining ? "bg-edge" : "bg-rebate-line"}`} />
+          ))}
+        </span>
+      )}
     </span>
   );
 }

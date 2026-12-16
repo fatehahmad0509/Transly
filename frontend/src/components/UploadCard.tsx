@@ -3,6 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { TARGET_LANGUAGES } from "@/lib/types";
 import CameraCapture from "./CameraCapture";
+import { CameraIcon, Spinner, UploadIcon } from "./ui";
+
+function formatSize(bytes: number) {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+const edgeText = "width-condensed num text-[11px] font-semibold uppercase tracking-[0.16em] text-edge";
 
 export default function UploadCard({
   submitting,
@@ -17,6 +25,8 @@ export default function UploadCard({
   const [dragOver, setDragOver] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const targetCode = TARGET_LANGUAGES.find((l) => l.value === targetLanguage)?.code ?? "";
 
   // Release the previous object URL when the preview changes or on unmount.
   useEffect(() => {
@@ -43,84 +53,123 @@ export default function UploadCard({
   }
 
   return (
-    <div className="ticket animate-rise p-5">
-      <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragOver(true);
-        }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={handleDrop}
-        onClick={() => inputRef.current?.click()}
-        className={`flex min-h-[220px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-all duration-200 ${
-          dragOver
-            ? "border-accent bg-accent-soft shadow-glow-accent"
-            : "border-line bg-paper-sunken hover:border-accent/50"
-        }`}
-      >
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="hidden"
-          onChange={(e) => {
-            const picked = e.target.files?.[0];
-            if (picked) pickFile(picked);
+    <div>
+      {/* The proof frame: film-rebate black around the photo, edge print above and below. */}
+      <div className="bg-rebate px-3 pb-3 pt-2 sm:px-4 sm:pb-4">
+        <div className={`flex justify-between pb-2 ${edgeText}`} aria-hidden="true">
+          <span>Transly</span>
+          <span>→ {targetCode}</span>
+        </div>
+
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragOver(true);
           }}
-        />
-        {preview ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={preview}
-            alt="Selected photo"
-            className="max-h-52 animate-rise rounded-lg object-contain"
-          />
-        ) : (
-          <>
-            <p className="font-display text-base">Drop a photo here</p>
-            <p className="mt-1 text-sm text-ink-muted">or click to choose one from your computer</p>
-          </>
-        )}
-      </div>
-
-      <div className="mt-3 flex justify-center">
-        <button
-          type="button"
-          onClick={() => setCameraOpen(true)}
-          className="rounded-lg border border-line bg-paper-raised px-4 py-1.5 text-sm text-ink-muted transition-colors hover:border-accent hover:text-ink"
+          onDragLeave={() => setDragOver(false)}
+          onDrop={handleDrop}
+          className={`relative transition-[outline-color] duration-200 ${
+            dragOver ? "outline outline-2 -outline-offset-2 outline-edge" : ""
+          }`}
         >
-          Take a photo
-        </button>
+          <input
+            ref={inputRef}
+            id="photo-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            onChange={(e) => {
+              const picked = e.target.files?.[0];
+              if (picked) pickFile(picked);
+              e.target.value = "";
+            }}
+          />
+          {preview ? (
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="group relative block w-full bg-rebate-raised"
+              aria-label="Choose a different photo"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={preview}
+                alt="Selected photo"
+                className={`mx-auto max-h-[min(56vh,440px)] w-full object-contain transition-[filter,opacity] duration-500 ${
+                  submitting ? "opacity-60 blur-[1.5px]" : ""
+                }`}
+              />
+              <span className="absolute bottom-3 right-3 bg-rebate/85 px-2.5 py-1 text-[13px] text-on-rebate opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                Change photo
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 bg-rebate-raised px-6 text-center text-on-rebate transition-colors hover:bg-[#2D2D32]"
+            >
+              <UploadIcon className="h-7 w-7 text-on-rebate-muted" />
+              <span className="text-[19px] font-semibold">Drop a photo here</span>
+              <span className="text-[15px] text-on-rebate-muted">or click to choose one · JPEG, PNG or WebP</span>
+            </button>
+          )}
+        </div>
+
+        <div className={`flex justify-between gap-4 pt-2.5 ${edgeText}`}>
+          <span className="truncate">{file ? file.name : "No photo yet"}</span>
+          {file && <span className="shrink-0">{formatSize(file.size)}</span>}
+        </div>
       </div>
 
-      {cameraOpen && (
-        <CameraCapture onCapture={handleCapture} onClose={() => setCameraOpen(false)} />
-      )}
+      {cameraOpen && <CameraCapture onCapture={handleCapture} onClose={() => setCameraOpen(false)} />}
 
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <label className="flex items-center gap-2 text-sm text-ink-muted">
-          Target language
-          <select
-            value={targetLanguage}
-            onChange={(e) => setTargetLanguage(e.target.value)}
-            className="rounded-lg border border-line bg-paper-raised px-2.5 py-1.5 text-sm text-ink outline-none transition-colors focus:border-signal"
-          >
-            {TARGET_LANGUAGES.map((lang) => (
-              <option key={lang.code} value={lang.value}>
-                {lang.label}
-              </option>
-            ))}
-          </select>
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+        <label className="col-span-2 block">
+          <span className="mb-1.5 block text-[14px] text-ink-2">Translate into</span>
+          <span className="relative block">
+            <select
+              value={targetLanguage}
+              onChange={(e) => setTargetLanguage(e.target.value)}
+              className="h-12 w-full appearance-none border-[1.5px] border-line-strong bg-paper-bright pl-3.5 pr-10 text-[16px] font-medium text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {TARGET_LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.value}>
+                  {lang.label}
+                </option>
+              ))}
+            </select>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
         </label>
 
         <button
+          type="button"
+          onClick={() => setCameraOpen(true)}
+          className="inline-flex h-12 items-center justify-center gap-2 border-[1.5px] border-line-strong px-4 text-[15px] font-medium transition-colors hover:bg-ink hover:text-paper"
+        >
+          <CameraIcon className="h-[18px] w-[18px]" />
+          Take a photo
+        </button>
+
+        <button
+          type="button"
           disabled={!file || submitting}
           onClick={() => file && onSubmit(file, targetLanguage)}
-          className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2 text-sm font-medium text-on-accent shadow-glow-accent transition-all duration-200 hover:opacity-90 disabled:opacity-40 disabled:shadow-none"
+          className="inline-flex h-12 items-center sm:w-[11.5rem] justify-center gap-2 bg-marker px-7 text-[16px] font-bold text-white transition-colors hover:bg-marker-deep disabled:cursor-not-allowed disabled:bg-[#C9C9C3] disabled:text-ink-3"
         >
-          {submitting && (
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-on-accent/30 border-t-on-accent" />
-          )}
+          {submitting && <Spinner className="h-4 w-4" />}
           {submitting ? "Translating…" : "Translate"}
         </button>
       </div>

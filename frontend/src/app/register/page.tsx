@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { ApiError } from "@/lib/api";
+import AuthShell, { fieldClass, labelClass, primaryButtonClass } from "@/components/AuthShell";
+import { Notice, Spinner } from "@/components/ui";
 
 export default function RegisterPage() {
   const { register, status } = useAuth();
@@ -36,81 +38,73 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 animate-rise text-center">
-          <span className="mx-auto mb-3 inline-block h-2.5 w-2.5 animate-beacon rounded-full bg-accent shadow-glow-accent" />
-          <h1 className="font-display text-3xl font-medium">Transly</h1>
-          <p className="mt-1 text-sm text-ink-muted">Create a new account</p>
-        </div>
+    <AuthShell>
+      <h1 className="text-[32px] font-bold leading-none tracking-[-0.01em]">Create an account</h1>
+      <p className="mt-2 text-[16px] text-ink-2">Translate the text in any photo.</p>
 
-        <form onSubmit={handleSubmit} className="ticket animate-rise space-y-4 p-6">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-ink-muted">Full name</label>
-            <input
-              required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
-              placeholder="Jane Doe"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-ink-muted">Username</label>
-            <input
-              required
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
-              placeholder="jane"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-ink-muted">Email</label>
-            <input
+      <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        <label className="block">
+          <span className={labelClass}>Full name</span>
+          <input
+            required
+            autoComplete="name"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className={fieldClass}
+            placeholder="Jane Doe"
+          />
+        </label>
+        <label className="block">
+          <span className={labelClass}>Username</span>
+          <input
+            required
+            autoComplete="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className={fieldClass}
+            placeholder="jane"
+          />
+        </label>
+        <label className="block">
+          <span className={labelClass}>Email</span>
+          <input
               type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
-              placeholder="you@example.com"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-ink-muted">Password</label>
-            <input
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={fieldClass}
+            placeholder="you@example.com"
+          />
+        </label>
+        <label className="block">
+          <span className={labelClass}>Password</span>
+          <input
               type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
-              placeholder="At least 8 characters"
-            />
-          </div>
+            required
+            minLength={8}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={fieldClass}
+            placeholder="At least 8 characters"
+          />
+        </label>
 
-          {error && (
-            <p className="rounded-lg border border-error/25 bg-error-soft px-3 py-2 text-sm text-error">
-              {error}
-            </p>
-          )}
+        {error && <Notice>{error}</Notice>}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-lg bg-accent py-2.5 text-sm font-medium text-on-accent shadow-glow-accent transition-all hover:opacity-90 disabled:opacity-50 disabled:shadow-none"
-          >
-            {submitting ? "Creating account…" : "Sign up"}
-          </button>
-        </form>
+        <button type="submit" disabled={submitting} className={primaryButtonClass}>
+          {submitting && <Spinner />}
+          {submitting ? "Creating account…" : "Sign up"}
+        </button>
+      </form>
 
-        <p className="mt-5 text-center text-sm text-ink-muted">
-          Already have an account?{" "}
-          <Link href="/login" className="text-accent hover:underline">
-            Log in
-          </Link>
-        </p>
-      </div>
-    </main>
+      <p className="mt-6 text-[15px] text-ink-2">
+        Already have an account?{" "}
+        <Link href="/login" className="font-medium text-ink underline">
+          Log in
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

@@ -4,7 +4,8 @@ import { useState } from "react";
 import AuthGuard from "@/components/AuthGuard";
 import Navbar from "@/components/Navbar";
 import UploadCard from "@/components/UploadCard";
-import TranslationTicket from "@/components/TranslationTicket";
+import ResultsPanel from "@/components/ResultsPanel";
+import { Notice } from "@/components/ui";
 import { useAuth } from "@/lib/auth-context";
 import * as api from "@/lib/api";
 import { friendlyError, friendlyAIError } from "@/lib/friendly-error";
@@ -57,41 +58,21 @@ function TranslatePageContent() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-8">
-      <h1 className="animate-rise font-display text-2xl font-medium">Translate your photo</h1>
-      <p className="mt-1 animate-rise text-sm text-ink-muted">
-        Upload a photo containing text, then pick your target language.
-      </p>
+    <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-8 sm:pt-10">
+      <h1 className="sr-only">Translate a photo</h1>
 
       {quotaExhausted && (
-        <p className="mt-4 animate-rise rounded-lg border border-error/25 bg-error-soft px-4 py-3 text-sm text-error">
-          You've used up today's translation quota. You can try again tomorrow.
-        </p>
+        <Notice className="mb-6">You&apos;ve used up today&apos;s translation quota. You can try again tomorrow.</Notice>
       )}
 
-      <div className="mt-6">
-        <UploadCard submitting={submitting} onSubmit={handleSubmit} />
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:gap-14">
+        <section aria-label="Photo">
+          <UploadCard submitting={submitting} onSubmit={handleSubmit} />
+        </section>
+        <section aria-label="Translation" aria-live="polite">
+          <ResultsPanel submitting={submitting} error={error} result={result} />
+        </section>
       </div>
-
-      {error && (
-        <p className="mt-6 animate-rise rounded-lg border border-error/25 bg-error-soft px-4 py-3 text-sm text-error">
-          {error}
-        </p>
-      )}
-
-      {result && (
-        <div className="mt-8 space-y-4">
-          <div className="flex animate-rise items-center gap-2 text-sm text-ink-muted">
-            <span>Detected language:</span>
-            <span className="font-mono text-xs uppercase text-ink">
-              {result.detected_languages.join(", ") || "—"}
-            </span>
-          </div>
-          {result.translations.map((item, i) => (
-            <TranslationTicket key={i} item={item} targetLanguage={result.target_language} />
-          ))}
-        </div>
-      )}
     </main>
   );
 }

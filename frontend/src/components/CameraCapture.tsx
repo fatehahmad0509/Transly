@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CameraIcon, Notice } from "./ui";
 
 export default function CameraCapture({
   onCapture,
@@ -89,47 +90,47 @@ export default function CameraCapture({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-paper-sunken/80 p-4 backdrop-blur-sm">
-      <div className="ticket w-full max-w-lg animate-rise p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-medium">Take a photo</h2>
-          <button
-            onClick={handleClose}
-            className="text-sm text-ink-muted hover:text-ink"
-            aria-label="Close"
-          >
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-rebate/70 sm:items-center sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Take a photo"
+      onKeyDown={(e) => e.key === "Escape" && handleClose()}
+    >
+      <div className="on-rebate w-full max-w-xl bg-rebate text-on-rebate">
+        <div className="flex items-center justify-between px-4 py-3 sm:px-5">
+          <h2 className="width-condensed text-[15px] font-semibold uppercase tracking-[0.14em] text-edge">
+            Take a photo
+          </h2>
+          <button onClick={handleClose} className="text-[15px] text-on-rebate-muted hover:text-on-rebate">
             Close
           </button>
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-xl bg-paper-sunken">
+        <div className="bg-black">
           {error ? (
-            <div className="flex min-h-[280px] items-center justify-center p-6 text-center">
-              <p className="text-sm text-error-soft">{error}</p>
+            <div className="flex min-h-[280px] items-center justify-center p-6">
+              <Notice>{error}</Notice>
             </div>
           ) : (
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted
-              className="max-h-[60vh] w-full object-contain"
-            />
+            <video ref={videoRef} autoPlay playsInline muted className="max-h-[64vh] w-full object-contain" />
           )}
         </div>
 
-        <div className="mt-4 flex justify-end gap-3">
+        <div className="flex items-center justify-end gap-3 px-4 py-4 sm:px-5">
           <button
             onClick={handleClose}
-            className="rounded-lg px-4 py-2 text-sm text-ink-muted hover:text-ink"
+            className="h-12 px-4 text-[15px] text-on-rebate-muted hover:text-on-rebate"
           >
             Cancel
           </button>
           <button
             onClick={handleCapture}
             disabled={!ready || !!error}
-            className="rounded-lg bg-accent px-5 py-2 text-sm font-medium text-on-accent shadow-glow-accent transition-opacity hover:opacity-90 disabled:opacity-40 disabled:shadow-none"
+            autoFocus
+            className="inline-flex h-12 items-center gap-2 bg-marker px-6 text-[16px] font-bold text-white transition-colors hover:bg-marker-deep disabled:cursor-not-allowed disabled:opacity-50"
           >
+            <CameraIcon className="h-[18px] w-[18px]" />
             Capture
           </button>
         </div>
