@@ -2,23 +2,23 @@
 name: Transly
 description: Photo text translation, proofed like a darkroom contact sheet.
 colors:
-  paper: "#F3F3F0"
-  paper-bright: "#FBFBF9"
-  rebate: "#17171A"
-  rebate-raised: "#26262A"
-  rebate-line: "#3A3A3F"
-  ink: "#17171A"
-  ink-2: "#45453F"
-  ink-3: "#66665F"
-  on-rebate: "#F3F3F0"
-  on-rebate-muted: "#A8A8A2"
-  line: "#D4D4CE"
-  line-strong: "#17171A"
+  paper: "#18181B"
+  paper-bright: "#212125"
+  rebate: "#0B0B0C"
+  rebate-raised: "#1F1F23"
+  rebate-line: "#303036"
+  ink: "#ECECE7"
+  ink-2: "#BEBEB7"
+  ink-3: "#8F8F88"
+  on-rebate: "#ECECE7"
+  on-rebate-muted: "#A3A39D"
+  line: "#2D2D32"
+  line-strong: "#CFCFC9"
   edge: "#E58A2E"
   marker: "#D3262E"
-  marker-deep: "#B01E25"
-  safelight: "#8A3D0A"
-  safelight-soft: "#F6E7D6"
+  marker-deep: "#B51D25"
+  safelight: "#F0B07A"
+  safelight-soft: "#2A1C12"
 typography:
   display:
     fontFamily: "Archivo, system-ui, Segoe UI, Noto Sans, sans-serif"
@@ -180,14 +180,14 @@ components:
 
 **Creative North Star: "The Contact Sheet"**
 
-Every photo is proofed the way a darkroom proofs a roll. The detected text comes back as numbered frames on neutral fibre paper; the frame being read is circled in china-marker red, and the rest recede. The shell is a strip of film-rebate black, and the only warm colour on that black is the orange of film edge print: counters, file names, frame metadata. Everything else is ink on paper, ruled with hairlines.
+Every photo is proofed the way a darkroom proofs a roll. The detected text comes back as numbered frames on the darkroom's charcoal ground; the frame being read is circled in china-marker red, and the rest recede. The shell is a strip of film-rebate black, and the only warm colour on that black is the orange of film edge print: counters, file names, frame metadata. Everything else is ink on paper, ruled with hairlines.
 
-The system is light, flat and typographic. One face, Archivo, does all the work by moving along its width axis: condensed and heavy for frame numerals and edge print, normal width for reading. Density is calm: one 20px-padded row per frame, translations set large, originals set small beside their short language code (PT, AR; the full name rides in a title and screen-reader text). In a frame row the code never shrinks and the original wraps as its own block, so continuation lines hang under the original, not under the code. Frame rows use columns 4rem / 1fr / 1.3fr. The translate page's controls stack: the language select takes a full row, then Take a photo and Translate share the next. The interface chrome stays black and narrow so the translation gets the attention.
+The system is dark, flat and typographic: a darkroom, not a dark-mode skin. One face, Archivo, does all the work by moving along its width axis: condensed and heavy for frame numerals and edge print, normal width for reading. Density is calm: one 20px-padded row per frame, translations set large, originals set small beside their short language code (PT, AR; the full name rides in a title and screen-reader text). In a frame row the code never shrinks and the original wraps as its own block, so continuation lines hang under the original, not under the code. Frame rows use columns 4rem / 1fr / 1.3fr. The translate page's controls stack: the language select takes a full row, then Take a photo and Translate share the next. The interface chrome stays black and narrow so the translation gets the attention.
 
 This world replaced an earlier dark-navy shell with glow blobs and a Fraunces + Inter pairing; none of that survives, and none of it comes back.
 
 **Key Characteristics:**
-- Fibre-paper ground (never cream), film-rebate black band for the shell and the photo's proof frame.
+- Darkroom charcoal ground, with a deeper film-rebate black band for the shell and the photo's proof frame.
 - Edge-print orange lives only on black. China-marker red is reserved ink.
 - One family, Archivo, with the `wdth` axis as the hierarchy device.
 - Square corners everywhere; 1px ruled dividers instead of cards.
@@ -206,27 +206,27 @@ A near-neutral paper-and-ink palette with two warm voices, each confined to its 
 - **Edge-Print Orange** (edge): film edge print. Proof-frame labels (wordmark, target code, file name, size), the exposure counter and its ticks, the camera dialog's title, and language labels in the sign-in panel's example. Always on rebate black; never on paper.
 
 ### Tertiary
-- **Safelight Amber-Brown** (safelight) on **Safelight Wash** (safelight-soft): errors and warnings, as the bordered Notice. A 30%-alpha safelight border frames it. This exists so red never has to mean "error".
+- **Safelight Amber** (safelight) on **Safelight Wash** (safelight-soft, a dark amber-brown): errors and warnings, as the bordered Notice. A 30%-alpha safelight border frames it. This exists so red never has to mean "error".
 
 ### Neutral
-- **Fibre Paper** (paper): the page ground and the `html` background. Cool-neutral, deliberately not cream.
+- **Darkroom Charcoal** (paper): the page ground and the `html` background (`color-scheme: dark`). Neutral charcoal, one clear step lighter than the rebate black so the band and proof frame still read as material.
 - **Bright Paper** (paper-bright): input and select fills, and the hover wash on history rows.
 - **Film-Rebate Black** (rebate): the sticky top band, the photo's proof frame, the sign-in side panel, the camera dialog, and `theme-color`.
 - **Rebate Raised** (rebate-raised): the photo well inside the proof frame.
 - **Rebate Rule** (rebate-line): dividers on black, and spent ticks in the exposure counter.
-- **Ink** (ink): primary text, translations, and 1.5px control borders.
+- **Ink** (ink): primary text, translations, and the light fill a secondary button inverts to on hover.
 - **Ink 2** (ink-2): originals, supporting copy, form labels.
 - **Ink 3** (ink-3): time stamps, language codes on paper, quiet status lines.
 - **On Rebate** (on-rebate) / **On Rebate Muted** (on-rebate-muted): text on black; muted for inactive tabs, Log out, Close, Cancel.
 - **Hairline** (line): the 1px rule under every frame row and history row; also the skeleton bars while loading.
-- **Strong Rule** (line-strong): the 1px rule that heads a list (top of the frame list, under the History header and the loading line).
+- **Strong Rule** (line-strong): the 1px rule that heads a list (top of the frame list, under the History header and the loading line), and the 1.5px stroke of every control (fields, the language select, outline buttons).
 
 ### Named Rules
 **The Reserved Ink Rule.** Marker red marks what is current or the one thing to press: one primary button per surface, the active tab, the circled frame, the caret. If a second red element appears on a screen, one of them is wrong.
 
 **The Edge-Print-On-Black Rule.** Edge orange appears only on rebate black. On paper, metadata is set in the same condensed caps but in ink, ink-2 or ink-3.
 
-**The Safelight Rule.** Errors, quota exhaustion and camera failures speak in safelight amber-brown on its wash, never in red.
+**The Safelight Rule.** Errors, quota exhaustion and camera failures speak in safelight amber on its dark wash, never in red.
 
 ## Typography
 
@@ -265,14 +265,14 @@ Spacing steps observed: 4, 8, 12, 16, 20, 24, 32, 40, 56px. Controls are 48px ta
 
 ## Elevation & Depth
 
-Flat. There are no drop shadows, no glows and no layered cards. Depth comes from material: the black band and proof frame sit against paper by value alone, and the photo well is one step lighter than its rebate. The only box-shadow in the system is the active tab's inset 3px marker-red underline, which is a rule, not elevation. The camera dialog sits over a 70% rebate scrim with no shadow.
+Flat. There are no drop shadows, no glows and no layered cards. Depth comes from material: the near-black band and proof frame sit against the charcoal ground by value alone, and the photo well is one step lighter than its rebate. The only box-shadow in the system is the active tab's inset 3px marker-red underline, which is a rule, not elevation. The camera dialog sits over a 70% rebate scrim with no shadow.
 
 ### Named Rules
 **The Paper-And-Film Rule.** Separate things with rules and material, not with lift. A new surface that needs to stand out goes black, or gets a 1px rule; it does not float.
 
 ## Shapes
 
-Square corners throughout (0px radius): buttons, inputs, selects, the proof frame, notices, the dialog, skeleton bars. Borders are 1px hairlines for structure and 1.5px ink strokes for interactive controls. Lists are ruled, not boxed: a 1px strong rule heads a list and a 1px hairline closes each row.
+Square corners throughout (0px radius): buttons, inputs, selects, the proof frame, notices, the dialog, skeleton bars. Borders are 1px hairlines for structure and 1.5px strong-rule strokes for interactive controls. Lists are ruled, not boxed: a 1px strong rule heads a list and a 1px hairline closes each row.
 
 The one curve in the system is drawn by hand: the marker loop, an irregular open ring around a numeral. Icons are a single 24px-grid family with 1.75px round-capped, round-joined strokes, sized 14-28px.
 
@@ -282,13 +282,13 @@ The one curve in the system is drawn by hand: the marker loop, an irregular open
 Blunt, rectangular, and loud only once per screen.
 - **Shape:** square (0px), 48px tall.
 - **Primary (marker):** marker-red fill, white 16px bold label, 28px side padding (full width in forms, 184px wide on the translate page from 640px). An inline Spinner precedes a present-tense label while working ("Translating…", "Logging in…").
-- **Hover:** fill shifts to marker deep; colour transition only.
-- **Disabled:** dims (opacity 0.5-0.6) with a not-allowed cursor; on the translate page the fill turns a flat stone grey with ink-3 text.
-- **Secondary (outline):** transparent with a 1.5px ink border, 15px medium label, optional 18px leading icon. Hover inverts to an ink fill with paper text. A 40px compact version at 14px handles page-level actions (Delete all).
+- **Hover:** fill shifts to marker deep, a darker red that keeps white text at 6.6:1; colour transition only.
+- **Disabled:** dims (opacity 0.5-0.6) with a not-allowed cursor; on the translate page the fill turns a flat dark grey (#2A2A2F), one step above bright paper, with ink-3 text.
+- **Secondary (outline):** transparent with a 1.5px strong-rule border and ink text, 15px medium label, optional 18px leading icon. Hover inverts to an ink fill with paper text: a light fill with dark text on this ground. A 40px compact version at 14px handles page-level actions (Delete all).
 - **Text buttons:** on black, muted on-rebate text that brightens on hover (Log out, Close, Cancel); on paper, ink text that underlines on hover (pagination Newer/Older, dimmed to 30% when unavailable).
 
 ### Inputs / Fields
-- **Style:** 48px tall, bright-paper fill, 1.5px ink border, square, 14px side padding, 16px text. Labels sit above at 14px ink-2 with 6px gap. The language select uses the same field with a 16px chevron set at the right.
+- **Style:** 48px tall, bright-paper fill, 1.5px strong-rule border, ink text, square, 14px side padding, 16px text. Labels sit above at 14px ink-2 with 6px gap. The language select uses the same field with a 16px chevron set at the right.
 - **Focus:** the global focus ring: 2px solid ink outline, offset 2-3px. On black surfaces the ring switches to on-rebate.
 - **Error:** form-level errors appear as a Notice above the submit button; fields themselves do not turn red.
 
@@ -324,7 +324,7 @@ A rebate-black sheet (bottom-anchored on phones, centred from 640px, max 576px) 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep the page ground fibre paper (#F3F3F0) and put chrome, the photo and dialogs on film-rebate black (#17171A).
+- **Do** keep the page ground darkroom charcoal (#18181B) and put chrome, the photo and dialogs on the deeper film-rebate black (#0B0B0C).
 - **Do** spend marker red (#D3262E) on exactly one primary action per surface, plus the active tab, the marker loop and the caret.
 - **Do** set counts, codes and printed metadata in Archivo condensed (`wdth` 68) caps with tabular figures; set language people read at normal width.
 - **Do** separate content with 1px rules (strong rule to head a list, hairline under each row) and keep every corner square.
@@ -338,5 +338,5 @@ A rebate-black sheet (bottom-anchored on phones, centred from 640px, max 576px) 
 - **Don't** bring back the old shell: dark navy grounds, glow blobs or blurred colour fields, dot grids, glow shadows, or the Fraunces + Inter pairing.
 - **Don't** use rounded corners, drop shadows or floating cards; the only shadow is the active tab's inset underline.
 - **Don't** use blur as decoration or as a backdrop. Blur appears only as photographic focus: frames developing in, and the photo softening while it is read.
-- **Don't** use a cream or warm-tinted ground; the paper is cool-neutral.
+- **Don't** lighten the ground toward grey or tint it blue; the charcoal stays neutral and one step above the rebate black.
 - **Don't** add a second type family; extend Archivo's width axis instead.

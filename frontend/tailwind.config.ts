@@ -1,6 +1,6 @@
 import type { Config } from "tailwindcss";
 
-// Contact-sheet palette: fibre paper, film-rebate black, edge-print orange
+// Contact-sheet palette, darkroom edition: charcoal ground, film-rebate black, edge-print orange
 // (only ever on black) and china-marker red, which is reserved ink: the
 // active mark, the single primary action and the active tab.
 const config: Config = {
@@ -8,23 +8,24 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: "#F3F3F0",
-        "paper-bright": "#FBFBF9",
-        rebate: "#17171A",
-        "rebate-raised": "#26262A",
-        "rebate-line": "#3A3A3F",
-        ink: "#17171A",
-        "ink-2": "#45453F",
-        "ink-3": "#66665F",
-        "on-rebate": "#F3F3F0",
-        "on-rebate-muted": "#A8A8A2",
-        line: "#D4D4CE",
-        "line-strong": "#17171A",
+        // Darkroom: charcoal ground, deeper film-rebate black for the shell.
+        paper: "#18181B",
+        "paper-bright": "#212125",
+        rebate: "#0B0B0C",
+        "rebate-raised": "#1F1F23",
+        "rebate-line": "#303036",
+        ink: "#ECECE7",
+        "ink-2": "#BEBEB7",
+        "ink-3": "#8F8F88",
+        "on-rebate": "#ECECE7",
+        "on-rebate-muted": "#A3A39D",
+        line: "#2D2D32",
+        "line-strong": "#CFCFC9",
         edge: "#E58A2E",
         marker: "#D3262E",
-        "marker-deep": "#B01E25",
-        safelight: "#8A3D0A",
-        "safelight-soft": "#F6E7D6",
+        "marker-deep": "#B51D25",
+        safelight: "#F0B07A",
+        "safelight-soft": "#2A1C12",
       },
       fontFamily: {
         sans: [

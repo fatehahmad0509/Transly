@@ -4,8 +4,9 @@
 
 @layer base {
   html {
-    background-color: #f3f3f0;
-    color: #17171a;
+    background-color: #18181b;
+    color: #ecece7;
+    color-scheme: dark;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -16,12 +17,12 @@
   }
 
   ::selection {
-    background: rgba(23, 23, 26, 0.14);
-    color: #17171a;
+    background: rgba(236, 236, 231, 0.2);
+    color: #ffffff;
   }
 
   :focus-visible {
-    outline: 2px solid #17171a;
+    outline: 2px solid #ecece7;
     outline-offset: 3px;
   }
 
@@ -31,11 +32,11 @@
   }
 
   input::placeholder {
-    color: #8a8a83;
+    color: #8f8f88;
   }
 
   * {
-    scrollbar-color: #b9b9b2 transparent;
+    scrollbar-color: #3a3a40 transparent;
     scrollbar-width: thin;
   }
 }
@@ -55,7 +56,7 @@
 
   /* Focus ring for controls that sit on the rebate-black band. */
   .on-rebate :focus-visible {
-    outline-color: #f3f3f0;
+    outline-color: #ecece7;
   }
 }
 

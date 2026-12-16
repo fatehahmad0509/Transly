@@ -107,7 +107,7 @@ export default function UploadCard({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 bg-rebate-raised px-6 text-center text-on-rebate transition-colors hover:bg-[#2D2D32]"
+              className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 bg-rebate-raised px-6 text-center text-on-rebate transition-colors hover:bg-[#28282D]"
             >
               <UploadIcon className="h-7 w-7 text-on-rebate-muted" />
               <span className="text-[19px] font-semibold">Drop a photo here</span>
@@ -167,7 +167,7 @@ export default function UploadCard({
           type="button"
           disabled={!file || submitting}
           onClick={() => file && onSubmit(file, targetLanguage)}
-          className="inline-flex h-12 items-center sm:w-[11.5rem] justify-center gap-2 bg-marker px-7 text-[16px] font-bold text-white transition-colors hover:bg-marker-deep disabled:cursor-not-allowed disabled:bg-[#C9C9C3] disabled:text-ink-3"
+          className="inline-flex h-12 items-center sm:w-[11.5rem] justify-center gap-2 bg-marker px-7 text-[16px] font-bold text-white transition-colors hover:bg-marker-deep disabled:cursor-not-allowed disabled:bg-[#2A2A2F] disabled:text-ink-3"
         >
           {submitting && <Spinner className="h-4 w-4" />}
           {submitting ? "Translating…" : "Translate"}
