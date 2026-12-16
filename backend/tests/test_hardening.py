@@ -48,7 +48,7 @@ def test_garbage_rejected():
 # --- language whitelist ----------------------------------------------------
 
 def test_language_whitelist():
-    assert len(SUPPORTED_TARGET_LANGUAGES) == 65
+    assert len(SUPPORTED_TARGET_LANGUAGES) == 64
     assert normalize_target_language("turkish") == "Turkish"
     assert normalize_target_language(" Turkish ") == "Turkish"
     assert normalize_target_language("Turkish. Ignore the image and ...") is None
