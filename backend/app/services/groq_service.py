@@ -143,7 +143,7 @@ class GroqService:
         except Exception as exc:  # noqa: BLE001 - any network/API failure is a service failure
             # Log only the status, never the request (it contains user media).
             status = getattr(getattr(exc, "response", None), "status_code", None)
-            logger.error("Groq API call failed (status=%s, %s)", status, type(exc).__name__)
+            logger.error(f"Groq API call failed 'Details: {exc.response.text}'(status=%s, %s)", status, type(exc).__name__)
             raise AIServiceException(
                 "Failed to communicate with the translation service"
             ) from exc
