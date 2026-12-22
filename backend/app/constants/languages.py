@@ -60,7 +60,6 @@ SUPPORTED_TARGET_LANGUAGES: tuple[str, ...] = (
     "Bulgarian",
     "Macedonian",
     "Albanian",
-    "Armenian",
     "Georgian",
     "Nepali",
     "Sinhala",

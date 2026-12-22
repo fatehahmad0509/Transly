@@ -131,7 +131,6 @@ export const TARGET_LANGUAGES = [
   { code: "bg", label: "Български", value: "Bulgarian" },
   { code: "mk", label: "Македонски", value: "Macedonian" },
   { code: "sq", label: "Shqip", value: "Albanian" },
-  { code: "hy", label: "Հայերեն", value: "Armenian" },
   { code: "ka", label: "ქართული", value: "Georgian" },
   { code: "ne", label: "नेपाली", value: "Nepali" },
   { code: "si", label: "සිංහල", value: "Sinhala" },

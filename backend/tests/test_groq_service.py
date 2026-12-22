@@ -4,7 +4,8 @@ import httpx
 import pytest
 
 from app.exceptions.custom_exceptions import AIServiceException
-from app.services.groq_service import GroqService, _extract_json
+from app.constants.languages import SUPPORTED_TARGET_LANGUAGES
+from app.services.groq_service import _TARGET_HINTS, GroqService, _extract_json, build_prompt
 
 _OK = {
     "success": True,
@@ -53,3 +54,23 @@ async def test_api_error_and_bad_json_raise_service_exception():
     )
     with pytest.raises(AIServiceException):
         await svc.translate_image(b"x", "image/jpeg", "Turkish")
+
+
+def test_prompt_pins_close_target_language():
+    # Regression: Turkish -> Azerbaijani came back as Turkish because the
+    # prompt never told the model that close languages still differ.
+    prompt = build_prompt("Azerbaijani")
+    assert "MUST be written in Azerbaijani" in prompt
+    assert "Never copy the original text" in prompt
+    assert "ə" in prompt and "Target language details" in prompt
+
+
+def test_prompt_without_hint_has_no_leftover_placeholders():
+    prompt = build_prompt("French")
+    assert "Target language details" not in prompt
+    assert "{target_hint}" not in prompt and "{target_language}" not in prompt
+    assert '"target_language": "French"' in prompt
+
+
+def test_target_hints_only_cover_supported_languages():
+    assert set(_TARGET_HINTS) <= set(SUPPORTED_TARGET_LANGUAGES)
